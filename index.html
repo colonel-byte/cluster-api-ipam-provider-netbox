@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-da7d6807.js";
+            window.path_to_searchindex_js = "searchindex-9af468fc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-30332cd5.js"></script>
+        <script src="toc-3a209f13.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -203,10 +203,11 @@
 <li>A <code>capi_claim_uid</code> custom field (type Text) on <strong>IPAM &gt; IP address</strong>, created ahead of time.</li>
 </ul>
 <h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
-<p>For air-gapped clusters, a <a href="https://zarf.dev/">Zarf</a> package definition ships at the repository root; it carries the controller image and the <code>config/default</code> kustomization:</p>
-<pre><code class="language-sh">zarf package create . --confirm
-zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-*.tar.zst --components=ipam-provider --confirm
+<p>For air-gapped clusters, a <a href="https://zarf.dev/">Zarf</a> package definition ships at the repository root; it carries the controller image and the <code>config/default</code> kustomization, and every release publishes it signed at <code>ghcr.io/colonel-byte/zarf/cluster-api-ipam-provider-netbox</code>:</p>
+<pre><code class="language-sh">go run ./magefiles/core release:zarfPackage
+zarf package deploy out/zarf-package-cluster-api-ipam-provider-netbox-*.tar.zst --components=ipam-provider --confirm
 </code></pre>
+<p>Its optional <code>rancher-turtle-artifacts</code> and <code>sig-operator-artifacts</code> components pre-render the install for Rancher Turtles and the plain Cluster API Operator respectively; both can also install from the OCI artifact each release publishes at <code>ghcr.io/colonel-byte/turtle/ipam-netbox</code> - see <a href="guides/rancher-turtles.html">the Rancher Turtles guide</a> and <a href="guides/sig-operator.html">the Cluster API Operator guide</a>.</p>
 <p>On a connected cluster, <code>make deploy IMG=ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:&lt;tag&gt;</code> applies the same kustomization.</p>
 <p>Each <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases">release</a> also publishes <code>ipam-components.yaml</code> and <code>metadata.yaml</code>, so clusterctl can install it as an IPAM provider once registered in <code>~/.cluster-api/clusterctl.yaml</code>:</p>
 <pre><code class="language-yaml">providers:

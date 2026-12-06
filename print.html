@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-da7d6807.js";
+            window.path_to_searchindex_js = "searchindex-9af468fc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-30332cd5.js"></script>
+        <script src="toc-3a209f13.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -201,10 +201,11 @@
 <li>A <code>capi_claim_uid</code> custom field (type Text) on <strong>IPAM &gt; IP address</strong>, created ahead of time.</li>
 </ul>
 <h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
-<p>For air-gapped clusters, a <a href="https://zarf.dev/">Zarf</a> package definition ships at the repository root; it carries the controller image and the <code>config/default</code> kustomization:</p>
-<pre><code class="language-sh">zarf package create . --confirm
-zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-*.tar.zst --components=ipam-provider --confirm
+<p>For air-gapped clusters, a <a href="https://zarf.dev/">Zarf</a> package definition ships at the repository root; it carries the controller image and the <code>config/default</code> kustomization, and every release publishes it signed at <code>ghcr.io/colonel-byte/zarf/cluster-api-ipam-provider-netbox</code>:</p>
+<pre><code class="language-sh">go run ./magefiles/core release:zarfPackage
+zarf package deploy out/zarf-package-cluster-api-ipam-provider-netbox-*.tar.zst --components=ipam-provider --confirm
 </code></pre>
+<p>Its optional <code>rancher-turtle-artifacts</code> and <code>sig-operator-artifacts</code> components pre-render the install for Rancher Turtles and the plain Cluster API Operator respectively; both can also install from the OCI artifact each release publishes at <code>ghcr.io/colonel-byte/turtle/ipam-netbox</code> - see <a href="#installing-the-provider-with-rancher-turtles">the Rancher Turtles guide</a> and <a href="#installing-the-provider-with-the-cluster-api-operator">the Cluster API Operator guide</a>.</p>
 <p>On a connected cluster, <code>make deploy IMG=ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:&lt;tag&gt;</code> applies the same kustomization.</p>
 <p>Each <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases">release</a> also publishes <code>ipam-components.yaml</code> and <code>metadata.yaml</code>, so clusterctl can install it as an IPAM provider once registered in <code>~/.cluster-api/clusterctl.yaml</code>:</p>
 <pre><code class="language-yaml">providers:
@@ -343,6 +344,149 @@ go run ./magefiles/core dev:verifyVendor    # go mod verify, then a GOPROXY=off 
 <p>Where a page pins this project’s own version - an image tag, a release archive’s filename - it needs release-please annotations <em>and</em> an entry in the release-please config, or it goes stale on the next release. <a href="AGENTS.html"><code>docs/AGENTS.md</code></a> has the exact form, including why the per-line marker is the wrong one to use inside a fenced block.</p>
 <h2 id="what-does-not-belong-here"><a class="header" href="#what-does-not-belong-here">What does not belong here</a></h2>
 <p>Anything a contributor needs and an operator does not: build flags, test harness setup, release mechanics. That is <a href="dev/README.html"><code>docs/dev/</code></a>. Decisions and their tradeoffs are <a href="agent/README.html"><code>docs/agent/</code></a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="installing-the-provider-with-rancher-turtles"><a class="header" href="#installing-the-provider-with-rancher-turtles">Installing the provider with Rancher Turtles</a></h1>
+<p><a href="https://turtles.docs.rancher.com">Rancher Turtles</a> installs Cluster API providers through the Cluster API Operator rather than through <code>clusterctl</code>, so on a Turtles management cluster the install path is one <code>CAPIProvider</code> object. Everything else about the provider - the CRDs, the controller, the flags - is the same install; this guide mirrors cluster-api-addon-provider-zarf’s Turtles guide, adapted to an IPAM provider.</p>
+<h2 id="declare-the-provider"><a class="header" href="#declare-the-provider">Declare the provider</a></h2>
+<p>The namespace is not created for you, and the operator installs the provider into the namespace of the object that asked for it. Using the one this repository’s manifests already name keeps log commands portable:</p>
+<pre><code class="language-sh">kubectl create namespace cluster-api-ipam-provider-netbox-system
+</code></pre>
+<!-- x-release-please-start-version -->
+<pre><code class="language-yaml">apiVersion: turtles-capi.cattle.io/v1alpha1
+kind: CAPIProvider
+metadata:
+  name: ipam-netbox
+  namespace: cluster-api-ipam-provider-netbox-system
+spec:
+  name: netbox
+  type: ipam
+  version: v0.1.0
+  fetchConfig:
+    url: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>Three things in there are easy to get wrong:</p>
+<ul>
+<li><strong><code>spec.name</code> is the provider name, not <code>metadata.name</code>.</strong> Turtles resolves the provider from <code>spec.name</code> and falls back to <code>metadata.name</code> only when it is unset.</li>
+<li><strong><code>spec.type</code> is <code>ipam</code></strong>, lower-case. The <code>ClusterctlConfig</code> spelling below is <code>IPAMProvider</code> instead.</li>
+<li><strong><code>spec.version</code> must be semver with a leading <code>v</code></strong>, and it names the release tag. A CEL rule on the CRD rejects the bare form. With <code>fetchConfig.url</code> pointing at the releases page, it is also the only thing telling the operator which release to read, including the <code>metadata.yaml</code> beside the components that carries the contract version.</li>
+</ul>
+<h2 id="or-register-it-centrally"><a class="header" href="#or-register-it-centrally">Or register it centrally</a></h2>
+<p>Where the provider should be known to the whole cluster - or where the components come from a mirror rather than from GitHub - put the URL in Turtles’ <code>ClusterctlConfig</code> and drop <code>fetchConfig</code> from the object above:</p>
+<!-- x-release-please-start-version -->
+<pre><code class="language-yaml">apiVersion: turtles-capi.cattle.io/v1alpha1
+kind: ClusterctlConfig
+metadata:
+  name: clusterctl-config
+  namespace: cattle-turtles-system
+spec:
+  providers:
+    - name: netbox
+      type: IPAMProvider
+      url: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases/v0.1.0/ipam-components.yaml
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>The name and namespace are not free: Turtles merges this object into the <code>clusterctl-config</code> ConfigMap it ships and looks it up at that ConfigMap’s own name and namespace - <code>cattle-turtles-system</code> by default, <code>rancher-turtles-system</code> on older installs. One created anywhere else is read by nothing, and nothing says so. Ask the cluster rather than guessing: <code>kubectl get configmap clusterctl-config --all-namespaces</code>.</p>
+<h2 id="air-gapped-from-configmaps"><a class="header" href="#air-gapped-from-configmaps">Air-gapped, from ConfigMaps</a></h2>
+<p><code>fetchConfig</code> takes a <code>selector</code> instead of a <code>url</code>, and then the operator reads the components and the metadata out of a ConfigMap in the cluster - no route to GitHub, no mirror standing in for it. On the connected side, download <code>ipam-components.yaml</code> and <code>metadata.yaml</code> from the release; inside:</p>
+<!-- x-release-please-start-version -->
+<pre><code class="language-sh">kubectl create configmap v0.1.0 --namespace cluster-api-ipam-provider-netbox-system \
+  --from-file=components=ipam-components.yaml \
+  --from-file=metadata=metadata.yaml
+kubectl label configmap v0.1.0 --namespace cluster-api-ipam-provider-netbox-system provider-components=ipam-netbox
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>Then the <code>CAPIProvider</code> loses <code>fetchConfig.url</code> and gains the selector:</p>
+<pre><code class="language-yaml">  fetchConfig:
+    selector:
+      matchLabels:
+        provider-components: ipam-netbox
+</code></pre>
+<ul>
+<li><strong>The ConfigMap’s name is the version the operator offers</strong>, unless a <code>provider.cluster.x-k8s.io/version</code> label says otherwise - and it has to match the <code>CAPIProvider</code>’s <code>spec.version</code>.</li>
+<li><strong>The label is yours.</strong> <code>provider-components</code> is only the convention the operator’s examples use; nothing reads the key, the selector just has to match.</li>
+<li><strong>The components still name a <code>ghcr.io</code> image.</strong> Mirror the controller image and override the registry through the <code>CAPIProvider</code>’s <code>configSecret</code>, whose <code>images</code> key the operator reads as a clusterctl image override.</li>
+</ul>
+<h3 id="or-let-the-zarf-package-carry-it"><a class="header" href="#or-let-the-zarf-package-carry-it">Or let the Zarf package carry it</a></h3>
+<p>The ConfigMap and the <code>CAPIProvider</code> are pre-rendered into the air-gapped Zarf package as its <code>rancher-turtle-artifacts</code> component - nothing to assemble on the inside:</p>
+<!-- x-release-please-start-version -->
+<pre><code class="language-sh">zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.1.0.tar.zst \
+  --components rancher-turtle-artifacts
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>It is optional, so it has to be named - <code>zarf package deploy --confirm</code> skips every optional component without a word, and a cluster installing with <code>clusterctl</code> wants exactly that. And Rancher Turtles has to be on the cluster first: a <code>CAPIProvider</code> applied where the Turtles CRDs are missing fails the component, and with it the deploy.</p>
+<h2 id="air-gapped-from-a-registry"><a class="header" href="#air-gapped-from-a-registry">Air-gapped, from a registry</a></h2>
+<p><code>fetchConfig.oci</code> is the third option, for the air gap that already has a registry: the operator pulls <code>metadata.yaml</code> and the components out of one OCI artifact. Every release publishes it at <strong><code>ghcr.io/colonel-byte/turtle/ipam-netbox</code></strong>, tagged with the release’s own tag and cosign-signed by digest. Mirror it with <code>oras cp</code>, or - where the connected side cannot reach the mirror either - build it as a file to carry in:</p>
+<!-- x-release-please-start-version -->
+<pre><code class="language-sh">go run ./magefiles/core release:ociArtifact v0.1.0
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>That writes an OCI image layout to <code>out/oci</code> and tars it beside it; nothing is pushed, deliberately. Fill the mirror on the inside with <code>oras cp --from-oci-layout</code>, then point the <code>CAPIProvider</code> at it:</p>
+<pre><code class="language-yaml">  fetchConfig:
+    oci: registry.internal/capi/ipam-netbox
+</code></pre>
+<p>A reference with no tag takes <code>spec.version</code> as the tag. A registry served over plain HTTP needs an <code>http://</code> prefix, which is how the operator decides to skip TLS. Registry credentials come from the <code>configSecret</code>’s <code>OCI_USERNAME</code>/<code>OCI_PASSWORD</code> variables, not from a pull secret. The layer names inside the artifact are the operator’s <em>typed</em> lookups - <code>ipam-components.yaml</code>, <code>metadata.yaml</code> - carried in each layer’s title annotation, which is the only thing the operator reads a layer by.</p>
+<h2 id="check-it-came-up"><a class="header" href="#check-it-came-up">Check it came up</a></h2>
+<pre><code class="language-sh">kubectl get capiproviders --all-namespaces
+</code></pre>
+<p>The row reaches <code>Ready</code> in <code>Phase</code>, with <code>netbox</code> as <code>ProviderName</code> and the release tag as <code>InstalledVersion</code>. A row stuck in <code>Provisioning</code> is the operator failing to fetch or apply the components, and its reason is in the Turtles controller’s log rather than on the object.</p>
+<h2 id="what-this-does-not-solve"><a class="header" href="#what-this-does-not-solve">What this does not solve</a></h2>
+<p><code>clusterctl</code> and Turtles are two ways to install the same component manifest, and installing with one leaves the other unaware. If the provider was installed with the Zarf package’s default component instead, Turtles does not manage it and <code>kubectl get capiproviders</code> shows nothing - deploy the next package to upgrade, or delete it and declare the <code>CAPIProvider</code> to hand it over. On a Turtles cluster, the selector or OCI routes above are the better air-gapped options, because what they install is still a provider Turtles manages.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="installing-the-provider-with-the-cluster-api-operator"><a class="header" href="#installing-the-provider-with-the-cluster-api-operator">Installing the provider with the Cluster API Operator</a></h1>
+<p>The <a href="https://cluster-api-operator.sigs.k8s.io">Cluster API Operator</a> is the sig-maintained operator that <a href="#installing-the-provider-with-rancher-turtles">Rancher Turtles</a> wraps, and it installs providers the same way Turtles does - declare an object, the operator fetches and applies the components. This guide is for clusters running the operator on its own, without Turtles; everything else about the provider - the CRDs, the controller, the flags - is the same install however the components arrive.</p>
+<h2 id="declare-the-provider-1"><a class="header" href="#declare-the-provider-1">Declare the provider</a></h2>
+<p>Where Turtles has one <code>CAPIProvider</code> kind with a <code>spec.type</code>, the operator has a kind per type, in its own API group. The namespace is not created for you, and the operator installs the provider into the namespace of the object that asked for it - using the one this repository’s manifests already name keeps log commands portable:</p>
+<pre><code class="language-sh">kubectl create namespace cluster-api-ipam-provider-netbox-system
+</code></pre>
+<!-- x-release-please-start-version -->
+<pre><code class="language-yaml">apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: IPAMProvider
+metadata:
+  name: netbox
+  namespace: cluster-api-ipam-provider-netbox-system
+spec:
+  version: v0.1.0
+  fetchConfig:
+    url: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>Three things differ from the Turtles object, and they are the things to get right:</p>
+<ul>
+<li><strong><code>metadata.name</code> is the provider name.</strong> There is no <code>spec.name</code> to fall back to: the operator resolves the provider from the object’s own name, so it is called <code>netbox</code>, not <code>ipam-netbox</code>.</li>
+<li><strong>There is no <code>spec.type</code>.</strong> The kind carries it.</li>
+<li><strong><code>fetchConfig</code> is not optional for this provider.</strong> The operator’s built-in provider list is clusterctl’s, and netbox is not in it; an object without a <code>fetchConfig</code> asks the operator to look the provider up there and fails. Turtles’ <code>ClusterctlConfig</code> central registry has no operator equivalent - the object carries its own <code>fetchConfig</code>.</li>
+</ul>
+<p>As with Turtles, <code>spec.version</code> must be semver with a leading <code>v</code>, and it names the release tag the operator reads - including the <code>metadata.yaml</code> beside the components that carries the contract version.</p>
+<h2 id="air-gapped"><a class="header" href="#air-gapped">Air-gapped</a></h2>
+<p>All three air-gapped routes in the <a href="#installing-the-provider-with-rancher-turtles">Turtles guide</a> work identically here, because they are the operator’s own mechanisms - Turtles only passes them through. The ConfigMap commands, the label, the OCI artifact at <code>ghcr.io/colonel-byte/turtle/ipam-netbox</code>, the image-override <code>configSecret</code>, and every caveat listed there apply unchanged; only the object they attach to is the one above.</p>
+<ul>
+<li>
+<p><strong>From a ConfigMap</strong>: build the labeled ConfigMap exactly as <a href="#air-gapped-from-configmaps">Air-gapped, from ConfigMaps</a> shows, and give the object the selector instead of the URL:</p>
+<pre><code class="language-yaml">  fetchConfig:
+    selector:
+      matchLabels:
+        provider-components: ipam-netbox
+</code></pre>
+</li>
+<li>
+<p><strong>From a registry</strong>: mirror the release’s OCI artifact as <a href="#air-gapped-from-a-registry">Air-gapped, from a registry</a> shows, and point <code>fetchConfig.oci</code> at the mirror.</p>
+</li>
+</ul>
+<h3 id="or-let-the-zarf-package-carry-it-1"><a class="header" href="#or-let-the-zarf-package-carry-it-1">Or let the Zarf package carry it</a></h3>
+<p>The ConfigMap and the object above are pre-rendered into the air-gapped Zarf package as its <code>sig-operator-artifacts</code> component - the operator-flavoured twin of <code>rancher-turtle-artifacts</code>, carrying the same ConfigMap with an <code>IPAMProvider</code> object in place of the <code>CAPIProvider</code> wrapper:</p>
+<!-- x-release-please-start-version -->
+<pre><code class="language-sh">zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.1.0.tar.zst \
+  --components sig-operator-artifacts
+</code></pre>
+<!-- x-release-please-end-version -->
+<p>The same three notes as the Turtles component: it is optional so it has to be named, the operator’s CRDs have to be on the cluster first, and it is built at the version <code>zarf.yaml</code> pins. Deploy it <strong>or</strong> <code>rancher-turtle-artifacts</code>, never both - they install the same ConfigMap, and the second Helm release Zarf generates would fight the first over ownership of it.</p>
+<h2 id="check-it-came-up-1"><a class="header" href="#check-it-came-up-1">Check it came up</a></h2>
+<pre><code class="language-sh">kubectl get ipamproviders --all-namespaces
+</code></pre>
+<p>The row reaches <code>True</code> under <code>READY</code> with the release tag as <code>INSTALLEDVERSION</code>. A row that stays not-ready is the operator failing to fetch or apply the components, and its reason is in the operator controller’s log rather than on the object.</p>
+<h2 id="what-this-does-not-solve-1"><a class="header" href="#what-this-does-not-solve-1">What this does not solve</a></h2>
+<p>The <a href="#what-this-does-not-solve">same section of the Turtles guide</a> carries over whole: the operator and <code>clusterctl</code> are two ways to install the same component manifest, and installing with one leaves the other unaware. A provider installed by the plain Zarf component or <code>clusterctl</code> shows nothing under <code>kubectl get ipamproviders</code> - deploy the next package to upgrade it, or delete it and declare the object above to hand it over.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="docsdev"><a class="header" href="#docsdev"><code>docs/dev/</code></a></h1>
 <p>Pages for the person <strong>changing</strong> this project: how it builds, how it is tested, how a release is cut, and what the task runner does. The audience is a contributor with the repository checked out, which is what separates this directory from <a href="guides/README.html"><code>docs/guides/</code></a>.</p>
@@ -571,6 +715,20 @@ gh api "repos/$REPO/pages" --jq .html_url       # 404 until Pages is enabled
 </code></pre>
 <p><code>prek</code> and <code>pre-commit</code> read the same config, so either works; <code>prek</code> is faster. Several of the hooks rewrite files, so re-stage after a run - and if the failure is only in CI, check the hook versions in the config are the ones installed locally.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="publish-the-cluster-api-operator-artifact"><a class="header" href="#publish-the-cluster-api-operator-artifact">Publish the Cluster API Operator artifact</a></h1>
+<p><a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/.github/workflows/publish-oci-artifact.yaml"><code>.github/workflows/publish-oci-artifact.yaml</code></a> publishes the provider’s component manifests as one OCI artifact at <code>ghcr.io/colonel-byte/turtle/ipam-netbox</code> - the form the Cluster API Operator, and so Rancher Turtles, installs a provider from inside an air gap. See the <a href="#installing-the-provider-with-rancher-turtles">Rancher Turtles guide</a> for the consuming side.</p>
+<p>It is a reusable workflow, called from <a href="#goreleaser"><code>release.yaml</code></a> in a job that <code>needs</code> goreleaser, because the artifact’s manifests name the controller image this release pushes. It also runs on demand from the Actions tab against a tag.</p>
+<p>The artifact is built by <code>go run ./magefiles/core release:ociArtifact &lt;tag&gt;</code> as an OCI image layout under <code>out/oci</code> - a directory, not a push, because the registry an air gap uses is on the far side of it; this workflow’s ghcr.io target is the one registry that is not, being what a mirror copies <em>from</em>. The push is <code>oras cp --from-oci-layout</code>, and the pushed manifest is Cosign-signed <strong>by digest</strong>, never by tag.</p>
+<h2 id="what-it-needs"><a class="header" href="#what-it-needs">What it needs</a></h2>
+<p>The <code>COSIGN_KEY</code> / <code>COSIGN_PASS</code> secrets via <code>secrets: inherit</code>, and <code>packages: write</code> on its job to push the artifact and its signature.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="publish-the-zarf-package"><a class="header" href="#publish-the-zarf-package">Publish the Zarf package</a></h1>
+<p><a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/.github/workflows/publish-zarf-package.yaml"><code>.github/workflows/publish-zarf-package.yaml</code></a> builds and publishes the air-gapped install artifact: the Zarf package <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/zarf.yaml"><code>zarf.yaml</code></a> defines, pushed to <code>ghcr.io/colonel-byte/zarf/cluster-api-ipam-provider-netbox</code>.</p>
+<p>It is a reusable workflow, called from <a href="#goreleaser"><code>release.yaml</code></a> in a job that <code>needs</code> goreleaser and the <a href="#publish-the-cluster-api-operator-artifact">operator-artifact publish</a> - never keyed off the release event, which fires before the images the package pulls exist. It also runs on demand from the Actions tab against a tag, which is how a release’s package is republished without re-running the release.</p>
+<p>One package per architecture (<code>amd64</code>, <code>arm64</code>), published serially because both land on one architecture-less Zarf reference. Each build goes through <code>go run ./magefiles/core release:zarfPackage</code>, so the component manifest inside the package is rendered at the version <code>zarf.yaml</code> pins - a guard step fails the run if that version and the tag disagree, which is what a lost <code>x-release-please-version</code> comment looks like. The package is signed with the repository’s Cosign key and verified against <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/cosign.pub"><code>cosign.pub</code></a> before the push.</p>
+<h2 id="what-it-needs-1"><a class="header" href="#what-it-needs-1">What it needs</a></h2>
+<p>The same <code>COSIGN_KEY</code> / <code>COSIGN_PASS</code> secrets as <a href="#goreleaser"><code>release.yaml</code></a>, passed through <code>secrets: inherit</code>, and <code>packages: write</code> on its job to push.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="release-please"><a class="header" href="#release-please">Release Please</a></h1>
 <p><a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/.github/workflows/release-please.yaml"><code>.github/workflows/release-please.yaml</code></a> runs on every push to <code>main</code> and keeps one open pull request - the release PR - with the next version number, the regenerated <code>CHANGELOG.md</code>, and the bumped version in <code>.release-please-manifest.json</code>. Merging that pull request is what cuts a release: release-please then pushes the <code>vN.N.N</code> tag, which is what <a href="#goreleaser"><code>release.yaml</code></a> fires on.</p>
 <p>Nothing here decides the version. Conventional commit types in the pull request titles do, by way of the <code>changelog-sections</code> in <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/release-please-config.json"><code>release-please-config.json</code></a>.</p>
@@ -604,6 +762,8 @@ gh api "repos/$REPO/pages" --jq .html_url       # 404 until Pages is enabled
 <p><code>extra-files</code> is the one to fill in. Any file outside the manifest that pins this project’s own version - an install snippet, a collection manifest, an image tag in a guide - has to be listed there <em>and</em> annotated in place, or release-please does not touch it. Both halves are required; see the “A pinned release version is release-please’s to update” section of <a href="AGENTS.html"><code>docs/AGENTS.md</code></a>.</p>
 <h2 id="changelogmd-is-not-yours-to-edit"><a class="header" href="#changelogmd-is-not-yours-to-edit"><code>CHANGELOG.md</code> is not yours to edit</a></h2>
 <p>Release-please rewrites it wholesale on every run. Editing it by hand - including to resolve a merge conflict - is lost on the next release and shows up as a diff nobody authored. Let the bot win the conflict.</p>
+<h2 id="the-metadatayaml-release-series-is-backfilled-on-the-release-pr"><a class="header" href="#the-metadatayaml-release-series-is-backfilled-on-the-release-pr">The metadata.yaml release series is backfilled on the release PR</a></h2>
+<p>release-please bumps only the marked top entry of <code>metadata.yaml</code>’s <code>releaseSeries</code>; the unmarked duplicate of the new current series - what keeps that series mapped for <code>clusterctl upgrade</code> once the next release bumps the marked entry past it - is not something it can append. After the action runs, the workflow checks out the release PR branch and runs <code>go run ./magefiles/core generate:metadata</code>, which inserts the missing entry and commits it onto the PR. The target is idempotent, so a release-please force-push that drops the commit is healed on the next push to <code>main</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="goreleaser"><a class="header" href="#goreleaser">goreleaser</a></h1>
 <p><a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/blob/main/.github/workflows/release.yaml"><code>.github/workflows/release.yaml</code></a> builds and publishes the release artifacts. It fires on any pushed tag, and in practice that tag comes from <a href="#release-please"><code>release-please.yaml</code></a> merging its release pull request.</p>
@@ -615,7 +775,8 @@ gh api "repos/$REPO/pages" --jq .html_url       # 404 until Pages is enabled
 <li><code>checksums.txt</code>, an SBOM per archive, a cosign bundle per archive and for the checksums file</li>
 <li>a build provenance attestation over <code>checksums.txt</code>, uploaded to the release</li>
 </ul>
-<h2 id="what-it-needs"><a class="header" href="#what-it-needs">What it needs</a></h2>
+<p>Once goreleaser has pushed the controller image, chained jobs call <a href="#publish-the-cluster-api-operator-artifact"><code>publish-oci-artifact.yaml</code></a> to push the Cluster API Operator artifact and then <a href="#publish-the-zarf-package"><code>publish-zarf-package.yaml</code></a> to build and push the air-gapped Zarf package, which carries the controller image and the operator artifact by value. Both <code>need</code> goreleaser rather than watching the release event, because release-please publishes the release before the image exists.</p>
+<h2 id="what-it-needs-2"><a class="header" href="#what-it-needs-2">What it needs</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -650,7 +811,7 @@ gh api "repos/$REPO/pages" --jq .html_url       # 404 until Pages is enabled
 <h2 id="the-run-is-cached"><a class="header" href="#the-run-is-cached">The run is cached</a></h2>
 <p>Renovate resolves every dependency from the registry on each run, which once a repository has real dependencies is most of the wall clock. The workflow restores Renovate’s package cache - resolved versions and changelogs - before the Renovate step, so a scheduled run only re-asks the registries about what moved. The cache key carries <code>github.run_id</code>, so every run writes a new entry and <code>restore-keys</code> picks up the newest previous one; a fixed key would be written once and then never updated.</p>
 <p>The other cache Renovate keeps, the repository cache of branch SHAs and pull request state, is deliberately disabled (<code>RENOVATE_REPOSITORY_CACHE: disabled</code> in the workflow). Restored across runs it goes stale the moment a Renovate pull request merges: the next run sees the merge happen “during” the run, aborts with “Repository has changed during renovation”, and - because an aborted run still saves its cache entry - every following run inherits the same stale state and aborts the same way. Re-reading branch and pull request state from the API each run is a handful of list calls, not the minutes the package cache saves.</p>
-<h2 id="what-it-needs-1"><a class="header" href="#what-it-needs-1">What it needs</a></h2>
+<h2 id="what-it-needs-3"><a class="header" href="#what-it-needs-3">What it needs</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>

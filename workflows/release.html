@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-da7d6807.js";
+            window.path_to_searchindex_js = "../searchindex-9af468fc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-30332cd5.js"></script>
+        <script src="../toc-3a209f13.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,6 +192,7 @@
 <li><code>checksums.txt</code>, an SBOM per archive, a cosign bundle per archive and for the checksums file</li>
 <li>a build provenance attestation over <code>checksums.txt</code>, uploaded to the release</li>
 </ul>
+<p>Once goreleaser has pushed the controller image, chained jobs call <a href="publish-oci-artifact.html"><code>publish-oci-artifact.yaml</code></a> to push the Cluster API Operator artifact and then <a href="publish-zarf-package.html"><code>publish-zarf-package.yaml</code></a> to build and push the air-gapped Zarf package, which carries the controller image and the operator artifact by value. Both <code>need</code> goreleaser rather than watching the release event, because release-please publishes the release before the image exists.</p>
 <h2 id="what-it-needs"><a class="header" href="#what-it-needs">What it needs</a></h2>
 <div class="table-wrapper">
 <table>

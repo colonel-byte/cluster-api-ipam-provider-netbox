@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-da7d6807.js";
+            window.path_to_searchindex_js = "../searchindex-9af468fc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-30332cd5.js"></script>
+        <script src="../toc-3a209f13.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -215,12 +215,14 @@
 <p><code>extra-files</code> is the one to fill in. Any file outside the manifest that pins this project’s own version - an install snippet, a collection manifest, an image tag in a guide - has to be listed there <em>and</em> annotated in place, or release-please does not touch it. Both halves are required; see the “A pinned release version is release-please’s to update” section of <a href="../AGENTS.html"><code>docs/AGENTS.md</code></a>.</p>
 <h2 id="changelogmd-is-not-yours-to-edit"><a class="header" href="#changelogmd-is-not-yours-to-edit"><code>CHANGELOG.md</code> is not yours to edit</a></h2>
 <p>Release-please rewrites it wholesale on every run. Editing it by hand - including to resolve a merge conflict - is lost on the next release and shows up as a diff nobody authored. Let the bot win the conflict.</p>
+<h2 id="the-metadatayaml-release-series-is-backfilled-on-the-release-pr"><a class="header" href="#the-metadatayaml-release-series-is-backfilled-on-the-release-pr">The metadata.yaml release series is backfilled on the release PR</a></h2>
+<p>release-please bumps only the marked top entry of <code>metadata.yaml</code>’s <code>releaseSeries</code>; the unmarked duplicate of the new current series - what keeps that series mapped for <code>clusterctl upgrade</code> once the next release bumps the marked entry past it - is not something it can append. After the action runs, the workflow checks out the release PR branch and runs <code>go run ./magefiles/core generate:metadata</code>, which inserts the missing entry and commits it onto the PR. The target is idempotent, so a release-please force-push that drops the commit is healed on the next push to <code>main</code>.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../workflows/pre-commit.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../workflows/publish-zarf-package.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -234,7 +236,7 @@
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../workflows/pre-commit.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../workflows/publish-zarf-package.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

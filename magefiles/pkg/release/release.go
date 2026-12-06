@@ -27,6 +27,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/colonel-byte/cluster-api-ipam-provider-netbox/magefiles/pkg/gen/ociartifact"
 )
 
 // Dir is where release artifacts land. Gitignored build output, recreated on every render.
@@ -93,4 +95,85 @@ func Manifests(tag string) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(Dir, "metadata.yaml"), metadata, 0o644) //nolint:gosec // manifest
+}
+
+// zarfVersionPattern extracts the version zarf.yaml pins, without swallowing the
+// x-release-please-version comment after it. The package's version is also the tag of the image
+// it carries, so ZarfPackage reads it back out rather than taking a tag - a tag passed in would
+// produce a package whose manifest names one version and whose image carries another, failing at
+// deploy time against the in-cluster registry rather than at build time.
+var zarfVersionPattern = regexp.MustCompile(`(?m)^  version: (\S+)`)
+
+// ZarfVersion returns the version pinned in zarf.yaml.
+func ZarfVersion() (string, error) {
+	data, err := os.ReadFile("zarf.yaml")
+	if err != nil {
+		return "", err
+	}
+	match := zarfVersionPattern.FindSubmatch(data)
+	if match == nil {
+		return "", fmt.Errorf("zarf.yaml pins no version")
+	}
+	return string(match[1]), nil
+}
+
+// ZarfPackage builds the air-gapped Zarf package into out/, at the version zarf.yaml pins. It
+// needs the release's controller image to be published and the zarf CLI on PATH. Two environment
+// variables mirror the sister providers' targets: ZARF_ARCH builds for another architecture, and
+// a COSIGN_KEY (with COSIGN_PASS) signs the package.
+func ZarfPackage() error {
+	version, err := ZarfVersion()
+	if err != nil {
+		return err
+	}
+	if err := Manifests(version); err != nil {
+		return err
+	}
+
+	// The files the rancher-turtle-artifacts component's ConfigMap embeds, staged beside the
+	// kustomization that names them. Copied here rather than written by Manifests, which runs
+	// at whatever tag its caller passes and would leave a ConfigMap named for one version
+	// holding components built for another. Only this target pins the version, so only this
+	// target stages them.
+	for _, name := range []string{"ipam-components.yaml", "metadata.yaml"} {
+		data, err := os.ReadFile(filepath.Join(Dir, name))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join("manifest", "turtle", "ipam", name), data, 0o644); err != nil { //nolint:gosec // manifest
+			return err
+		}
+	}
+
+	args := []string{"package", "create", ".", "--confirm", "--output", Dir}
+	if arch := os.Getenv("ZARF_ARCH"); arch != "" {
+		args = append(args, "--architecture", arch)
+	}
+	if os.Getenv("COSIGN_KEY") != "" {
+		args = append(args, "--signing-key", "env://COSIGN_KEY", "--signing-key-pass", os.Getenv("COSIGN_PASS"))
+	}
+	create := exec.Command("zarf", args...)
+	create.Stdout, create.Stderr = os.Stdout, os.Stderr
+	return create.Run()
+}
+
+// OCIArtifact renders the manifests at tag and packs them into an OCI image layout under
+// out/oci, then tars it for travel. A layout rather than a push: the registry this is destined
+// for is usually on the other side of an air gap, so filling it is `oras cp --from-oci-layout`
+// on the inside. Tarred from inside the layout, because `--from-oci-layout` on a tar looks for
+// oci-layout and index.json at the archive root.
+func OCIArtifact(tag string) error {
+	// The release tag carries a leading v (v0.1.0) while the pins release-please owns are bare
+	// (0.1.0), so the render is checked against the bare form. The artifact itself is tagged
+	// with the full tag, which is what the operator manifests' spec.version names.
+	if err := Manifests(strings.TrimPrefix(tag, "v")); err != nil {
+		return err
+	}
+	if err := ociartifact.Generate(Dir, tag); err != nil {
+		return err
+	}
+	tarPath := fmt.Sprintf("ipam-netbox-capi-provider-%s.oci.tar", tag)
+	pack := exec.Command("tar", "-C", filepath.Join(Dir, "oci"), "-cf", filepath.Join(Dir, tarPath), ".")
+	pack.Stdout, pack.Stderr = os.Stdout, os.Stderr
+	return pack.Run()
 }

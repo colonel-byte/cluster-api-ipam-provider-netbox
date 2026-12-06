@@ -10,6 +10,8 @@ What it produces, from [`.goreleaser.yaml`](https://github.com/colonel-byte/clus
 - `checksums.txt`, an SBOM per archive, a cosign bundle per archive and for the checksums file
 - a build provenance attestation over `checksums.txt`, uploaded to the release
 
+Once goreleaser has pushed the controller image, chained jobs call [`publish-oci-artifact.yaml`](publish-oci-artifact.md) to push the Cluster API Operator artifact and then [`publish-zarf-package.yaml`](publish-zarf-package.md) to build and push the air-gapped Zarf package, which carries the controller image and the operator artifact by value. Both `need` goreleaser rather than watching the release event, because release-please publishes the release before the image exists.
+
 ## What it needs
 
 | Secret        | What it is                                                            |

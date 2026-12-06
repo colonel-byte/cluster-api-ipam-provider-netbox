@@ -28,12 +28,14 @@ Two reconciliation loops:
 
 ## Installation
 
-For air-gapped clusters, a [Zarf](https://zarf.dev/) package definition ships at the repository root; it carries the controller image and the `config/default` kustomization:
+For air-gapped clusters, a [Zarf](https://zarf.dev/) package definition ships at the repository root; it carries the controller image and the `config/default` kustomization, and every release publishes it signed at `ghcr.io/colonel-byte/zarf/cluster-api-ipam-provider-netbox`:
 
 ```sh
-zarf package create . --confirm
-zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-*.tar.zst --components=ipam-provider --confirm
+go run ./magefiles/core release:zarfPackage
+zarf package deploy out/zarf-package-cluster-api-ipam-provider-netbox-*.tar.zst --components=ipam-provider --confirm
 ```
+
+Its optional `rancher-turtle-artifacts` and `sig-operator-artifacts` components pre-render the install for Rancher Turtles and the plain Cluster API Operator respectively; both can also install from the OCI artifact each release publishes at `ghcr.io/colonel-byte/turtle/ipam-netbox` - see [the Rancher Turtles guide](guides/rancher-turtles.md) and [the Cluster API Operator guide](guides/sig-operator.md).
 
 On a connected cluster, `make deploy IMG=ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:<tag>` applies the same kustomization.
 

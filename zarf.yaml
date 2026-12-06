@@ -1,10 +1,11 @@
 # The air-gapped install path: one Zarf package carrying the controller image and the
 # provider's kustomization, so a management cluster with no route to ghcr.io can still be
-# given this provider. Mirrors cluster-api-addon-provider-zarf's zarf.yaml, with one
-# difference: the manifests come from Zarf running kustomize over config/default directly,
-# because that same kustomization is the only install path this repository has - there is no
-# second assembly to drift from. The image pin below and the one in
-# config/manager/kustomization.yaml are both rewritten by release-please (this file is in
+# given this provider. Mirrors cluster-api-addon-provider-zarf's zarf.yaml. The ipam-provider
+# component runs kustomize over config/default directly - the same assembly every other
+# install path renders, so there is nothing to drift from. The turtle components wrap the
+# *rendered* ipam-components.yaml staged into manifest/turtle/ipam by `release:zarfPackage`,
+# never a second assembly. The image pins below and the one in
+# config/manager/kustomization.yaml are all rewritten by release-please (this file is in
 # release-please-config.json's extra-files; the trailing comments are what it looks for), so
 # the manifest cannot name a tag the package's image does not carry.
 ---
@@ -30,3 +31,36 @@ components:
             - config/default
     images:
       - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version
+
+  - name: rancher-turtle-artifacts
+    description: The provider's components as one OCI artifact, which the Cluster API Operator and Rancher Turtles install from
+    # tl;dr: the fetchConfig ConfigMap plus the Turtles CAPIProvider, which fails on clusters
+    # without the Turtles CRDs - hence opt-in. See docs/guides/rancher-turtles.md.
+    optional: true
+    images:
+      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version
+      - name: ghcr.io/colonel-byte/turtle/ipam-netbox:v0.1.0 # x-release-please-version
+    manifests:
+      - name: ipam
+        serverSideApply: auto
+        kustomize:
+          files:
+            - manifest/turtle/ipam
+        files:
+          - manifest/turtle/capi-provider-netbox.yaml
+
+  - name: sig-operator-artifacts
+    description: Components for the sig cluster-api-operator, without Rancher Turtles
+    # tl;dr: the same ConfigMap with an operator IPAMProvider instead of the Turtles wrapper.
+    # Deploy this or rancher-turtle-artifacts, never both. See docs/guides/sig-operator.md.
+    optional: true
+    images:
+      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version
+    manifests:
+      - name: ipam
+        serverSideApply: auto
+        kustomize:
+          files:
+            - manifest/turtle/ipam
+        files:
+          - manifest/operator/provider-netbox.yaml

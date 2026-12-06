@@ -3,16 +3,18 @@ name: NetBox Integration
 
 # The client integration tests against real NetBox instances, one job per versioned stack
 # under test/netbox/. Only runs when the code it exercises (or the stacks themselves)
-# change - each job boots postgres, valkey, and NetBox and sits through migrations, so it
-# is minutes, not seconds.
+# change, or on a release-please pull request (the "autorelease: pending" label) so a
+# release is exercised against every stack before it is cut - each job boots postgres,
+# valkey, and NetBox and sits through migrations, so it is minutes, not seconds. The
+# label cannot be OR-ed with a paths: filter in the trigger, so the gate step in the
+# discover job carries the path list instead.
 on:
   pull_request:
-    paths:
-      - "api/**"
-      - "internal/**"
-      - "test/netbox/**"
-      - "magefiles/**"
-      - ".github/workflows/netbox-integration.yaml"
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
   workflow_dispatch:
 
 permissions:
@@ -25,9 +27,30 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       versions: ${{ steps.list.outputs.versions }}
+      run: ${{ steps.gate.outputs.run }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Depth 2 so the pull request merge commit's first parent (the base
+          # branch tip) is available to diff against.
+          fetch-depth: 2
+
+      # The suite applies when the code it exercises changed, when the pull
+      # request is release-please's (the "autorelease: pending" label), or on
+      # manual dispatch.
+      - name: Decide whether the suite applies
+        id: gate
+        env:
+          LABELED: "${{ contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
+        run: |
+          run=false
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$LABELED" = "true" ]; then
+            run=true
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(api/|internal/|test/netbox/|magefiles/|\.github/workflows/netbox-integration\.yaml)'; then
+            run=true
+          fi
+          echo "run=${run}" >> "$GITHUB_OUTPUT"
 
       - name: List version stacks
         id: list
@@ -37,6 +60,7 @@ jobs:
 
   integration:
     needs: discover
+    if: needs.discover.outputs.run == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

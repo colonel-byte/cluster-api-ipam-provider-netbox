@@ -8,4 +8,4 @@ A `discover` job lists the `test/netbox/v*/` directories and emits them as the m
 
 ## When it runs
 
-Only on pull requests touching `api/`, `internal/`, `test/netbox/`, `magefiles/`, or the workflow itself, plus manual dispatch. Each job sits through image pulls and NetBox database migrations - minutes per version - so it does not run on every pull request the way the lint and vendor checks do.
+On pull requests touching `api/`, `internal/`, `test/netbox/`, `magefiles/`, or the workflow itself; on release-please pull requests, recognized by their `autorelease: pending` label, so every release is exercised against every stack before it is cut; and on manual dispatch. GitHub cannot OR a label with a `paths:` filter in the trigger, so the workflow triggers on every pull request and a gate step in the `discover` job applies the path list and the label - on a non-matching pull request only that cheap gate runs and the matrix jobs are skipped. Each matrix job sits through image pulls and NetBox database migrations - minutes per version - so it does not run on every pull request the way the lint and vendor checks do.

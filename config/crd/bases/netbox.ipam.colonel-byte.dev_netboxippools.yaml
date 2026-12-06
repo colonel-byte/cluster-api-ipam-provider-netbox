@@ -117,7 +117,8 @@ spec:
                       namespace:
                         description: |-
                           namespace is required for GlobalNetBoxIPPool; a namespaced
-                          NetBoxIPPool defaults to its own namespace.
+                          NetBoxIPPool defaults to its own namespace and may only name its
+                          own namespace.
                         type: string
                     required:
                     - name
@@ -149,7 +150,8 @@ spec:
                           namespace:
                             description: |-
                               namespace is required for GlobalNetBoxIPPool; a namespaced
-                              NetBoxIPPool defaults to its own namespace.
+                              NetBoxIPPool defaults to its own namespace and may only name its
+                              own namespace.
                             type: string
                         required:
                         - name

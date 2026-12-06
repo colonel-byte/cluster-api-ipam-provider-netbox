@@ -43,6 +43,19 @@ type pool interface {
 // cluster-scoped pool has no default and must name one explicitly.
 func netboxClientFor(ctx context.Context, c client.Client, p pool, defaultNamespace string) (netbox.Client, error) {
 	spec := p.PoolSpec()
+	// A namespaced pool may only reference objects in its own namespace: the
+	// controller can read Secrets everywhere, so honoring a foreign namespace
+	// would let a pool author send another namespace's token to a URL they
+	// control. Cross-namespace references are for GlobalNetBoxIPPool, which
+	// is gated by cluster-scoped RBAC.
+	if poolNS := p.GetNamespace(); poolNS != "" {
+		if s := spec.NetBox.CredentialsSecretRef.Namespace; s != "" && s != poolNS {
+			return nil, fmt.Errorf("credentialsSecretRef.namespace %q: a namespaced pool can only reference a Secret in its own namespace", s)
+		}
+		if t := spec.NetBox.TLS; t != nil && t.Authority != nil && t.Authority.Namespace != "" && t.Authority.Namespace != poolNS {
+			return nil, fmt.Errorf("tls.authority.namespace %q: a namespaced pool can only reference its own namespace", t.Authority.Namespace)
+		}
+	}
 	ns := spec.NetBox.CredentialsSecretRef.Namespace
 	if ns == "" {
 		ns = defaultNamespace

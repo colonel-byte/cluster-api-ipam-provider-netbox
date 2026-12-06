@@ -62,6 +62,10 @@ func reconcilePool(ctx context.Context, c client.Client, p pool, secretDefaultNa
 	notReady := func(reason string, err error) (ctrl.Result, error) {
 		setCondition(v1alpha1.ConditionReady, false, reason, err.Error())
 		log.Error(err, "pool not ready", "reason", reason)
+		var apiErr *netbox.APIError
+		if errors.As(err, &apiErr) && apiErr.RetryAfter > 0 {
+			return ctrl.Result{RequeueAfter: apiErr.RetryAfter}, nil
+		}
 		if netbox.IsConflict(err) || errors.Is(err, netbox.ErrAmbiguous) {
 			// Terminal until the spec or NetBox changes; a slow requeue
 			// beats hot-looping on a config error.
@@ -147,7 +151,10 @@ func reconcilePool(ctx context.Context, c client.Client, p pool, secretDefaultNa
 	return ctrl.Result{RequeueAfter: capacityRefreshInterval}, nil
 }
 
-// poolIsReady reports whether a pool's Ready condition is true.
+// poolIsReady reports whether a pool's Ready condition is true for the
+// current spec; a condition from an older generation means the spec changed
+// and the resolved status may point at the previous prefix.
 func poolIsReady(p pool) bool {
-	return meta.IsStatusConditionTrue(p.PoolStatus().Conditions, v1alpha1.ConditionReady)
+	c := meta.FindStatusCondition(p.PoolStatus().Conditions, v1alpha1.ConditionReady)
+	return c != nil && c.Status == metav1.ConditionTrue && c.ObservedGeneration == p.GetGeneration()
 }

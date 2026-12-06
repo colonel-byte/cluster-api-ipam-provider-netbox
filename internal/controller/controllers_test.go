@@ -262,6 +262,22 @@ func TestClaimDriftCorrected(t *testing.T) {
 	assert.NotNil(t, mock.findByUID(uid), "drift correction must not reallocate")
 }
 
+func TestPoolIsReadyRequiresCurrentGeneration(t *testing.T) {
+	p := &v1alpha1.NetBoxIPPool{}
+	p.Generation = 2
+	p.Status.Conditions = []metav1.Condition{
+		{
+			Type:               v1alpha1.ConditionReady,
+			Status:             metav1.ConditionTrue,
+			Reason:             "Ready",
+			ObservedGeneration: 1,
+		},
+	}
+	assert.False(t, poolIsReady(p), "Ready from an older generation must not count")
+	p.Status.Conditions[0].ObservedGeneration = 2
+	assert.True(t, poolIsReady(p))
+}
+
 func TestDesiredIPRequest(t *testing.T) {
 	spec := &v1alpha1.NetBoxPoolSpec{
 		Allocation: v1alpha1.AllocationSpec{

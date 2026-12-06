@@ -345,9 +345,5 @@ func (h *netboxClaimHandler) ReleaseAddress(ctx context.Context) (*ctrl.Result, 
 }
 
 func (h *netboxClaimHandler) netboxClient(ctx context.Context) (netbox.Client, error) {
-	defaultNS := ""
-	if h.pool.GetNamespace() != "" {
-		defaultNS = h.pool.GetNamespace()
-	}
-	return netboxClientFor(ctx, h.client, h.pool, defaultNS)
+	return netboxClientFor(ctx, h.client, h.pool, h.pool.GetNamespace())
 }

@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8c500b91.js";
+            window.path_to_searchindex_js = "searchindex-9c1552a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-30332cd5.js"></script>
@@ -256,6 +256,17 @@ spec:
     name: workload-pool
 </code></pre>
 <p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>.</p>
+<p>A private CA can also live outside the credentials Secret: <code>spec.netbox.tls.authority</code> references a Secret or ConfigMap holding the PEM bundle under the key <code>ca.crt</code>, and takes precedence over a <code>ca.crt</code> key in the credentials Secret. Like <code>credentialsSecretRef</code>, the reference on a <code>GlobalNetBoxIPPool</code> must name an explicit <code>namespace</code>.</p>
+<pre><code class="language-yaml">spec:
+  netbox:
+    url: https://netbox.example.com
+    credentialsSecretRef:
+      name: netbox-api-credentials
+    tls:
+      authority:
+        kind: ConfigMap # or Secret, the default
+        name: private-ca
+</code></pre>
 <h3 id="per-claim-annotations"><a class="header" href="#per-claim-annotations">Per-claim annotations</a></h3>
 <p>Annotations on an <code>IPAddressClaim</code> override what is written to its NetBox IP, without needing a pool per shape. Changing one on a live claim updates the NetBox IP on the next reconcile.</p>
 <div class="table-wrapper">

@@ -29,3 +29,7 @@ The same credentials drive [`renovate.yaml`](renovate.md), so there is one insta
 ## `CHANGELOG.md` is not yours to edit
 
 Release-please rewrites it wholesale on every run. Editing it by hand - including to resolve a merge conflict - is lost on the next release and shows up as a diff nobody authored. Let the bot win the conflict.
+
+## The metadata.yaml release series is backfilled on the release PR
+
+release-please bumps only the marked top entry of `metadata.yaml`'s `releaseSeries`; the unmarked duplicate of the new current series - what keeps that series mapped for `clusterctl upgrade` once the next release bumps the marked entry past it - is not something it can append. After the action runs, the workflow checks out the release PR branch and runs `go run ./magefiles/core generate:metadata`, which inserts the missing entry and commits it onto the PR. The target is idempotent, so a release-please force-push that drops the commit is healed on the next push to `main`.

@@ -19,6 +19,7 @@ package main
 
 import (
 	"github.com/colonel-byte/cluster-api-ipam-provider-netbox/magefiles/pkg/gen/docs"
+	"github.com/colonel-byte/cluster-api-ipam-provider-netbox/magefiles/pkg/gen/metadata"
 	"github.com/magefile/mage/mg"
 	"github.com/magefile/mage/sh"
 )
@@ -31,6 +32,13 @@ type (
 // from README.md, docs/security.md from .github/SECURITY.md, and docs/SUMMARY.md from the tree.
 func (Generate) Document() error {
 	return docs.GenerateDocument()
+}
+
+// Metadata backfills metadata.yaml's releaseSeries history with the series the release-please
+// markers currently name, so clusterctl can still map it once the next release bumps the marked
+// entry past it. Idempotent; release-please.yaml runs it against every release PR.
+func (Generate) Metadata() error {
+	return metadata.Sync("metadata.yaml")
 }
 
 // Controller regenerates everything controller-gen owns: zz_generated.deepcopy.go under api/,

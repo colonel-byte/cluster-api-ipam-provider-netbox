@@ -32,3 +32,18 @@ type (
 func (Release) Manifests(tag string) error {
 	return release.Manifests(tag)
 }
+
+// ZarfPackage builds the air-gapped Zarf package into out/, at the version zarf.yaml pins -
+// never at a tag the caller picks, so the manifest and the image cannot disagree. Needs the
+// release's controller image to be published and the zarf CLI on PATH; ZARF_ARCH cross-builds
+// and a COSIGN_KEY in the environment signs.
+func (Release) ZarfPackage() error {
+	return release.ZarfPackage()
+}
+
+// OciArtifact packs the component manifests at the given tag into an OCI image layout under
+// out/oci (plus a travel tar), which is what the Cluster API Operator and Rancher Turtles
+// install from inside an air gap. See docs/guides/rancher-turtles.md.
+func (Release) OciArtifact(tag string) error {
+	return release.OCIArtifact(tag)
+}

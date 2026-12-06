@@ -22,7 +22,12 @@
       "extra-files": [
         { "type": "generic", "path": "zarf.yaml" },
         { "type": "generic", "path": "config/manager/kustomization.yaml" },
-        { "type": "generic", "path": "metadata.yaml" }
+        { "type": "generic", "path": "metadata.yaml" },
+        { "type": "generic", "path": "manifest/operator/provider-netbox.yaml" },
+        { "type": "generic", "path": "manifest/turtle/capi-provider-netbox.yaml" },
+        { "type": "generic", "path": "manifest/turtle/ipam/kustomization.yaml" },
+        { "type": "generic", "path": "docs/guides/rancher-turtles.md" },
+        { "type": "generic", "path": "docs/guides/sig-operator.md" }
       ]
     }
   },

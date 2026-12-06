@@ -8,6 +8,8 @@
 # Guides
 
 - [README](guides/README.md)
+- [rancher-turtles](guides/rancher-turtles.md)
+- [sig-operator](guides/sig-operator.md)
 
 -----------
 
@@ -31,6 +33,8 @@
 - [deploy-book](workflows/deploy-book.md)
 - [netbox-integration](workflows/netbox-integration.md)
 - [pre-commit](workflows/pre-commit.md)
+- [publish-oci-artifact](workflows/publish-oci-artifact.md)
+- [publish-zarf-package](workflows/publish-zarf-package.md)
 - [release-please](workflows/release-please.md)
 - [release](workflows/release.md)
 - [renovate](workflows/renovate.md)

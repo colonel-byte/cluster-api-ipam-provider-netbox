@@ -1,0 +1,4 @@
+# Staged by `release:zarfPackage` from out/, which is where they are built. Listed here rather
+# than in the root .gitignore so that the kustomization's inputs are named next to it.
+ipam-components.yaml
+metadata.yaml

@@ -33,3 +33,31 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # release-please moves only the marked top entry of metadata.yaml. The unmarked duplicate
+      # that keeps the new series mapped after the next bump is backfilled here, on the release
+      # PR itself, so no release depends on somebody remembering to add it. The ref is a branch
+      # release-please just created in this repository, not anything from the event payload.
+      - name: Checkout release PR
+        if: ${{ steps.release.outputs.pr }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Set up Go
+        if: ${{ steps.release.outputs.pr }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Backfill metadata.yaml release series
+        if: ${{ steps.release.outputs.pr }}
+        run: |
+          go run ./magefiles/core generate:metadata
+          if ! git diff --quiet -- metadata.yaml; then
+            git config user.name "colonel-byte-release-please[bot]"
+            git config user.email "269297074+colonel-byte-release-please[bot]@users.noreply.github.com"
+            git commit -m "chore: backfill metadata.yaml release series" -- metadata.yaml
+            git push
+          fi

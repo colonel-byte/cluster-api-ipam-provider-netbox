@@ -8,15 +8,17 @@ The top level of `magefiles/` is strictly for Mage namespace declarations, targe
 
 All implementation logic belongs in modular Go packages under `magefiles/pkg/`:
 
-| Path                      | Purpose                                                                   |
-| ------------------------- | ------------------------------------------------------------------------- |
-| `magefiles/dev.go`        | Mage entrypoint for the `Dev` namespace (`dev:checkTables`, `dev:vendor`) |
-| `magefiles/generate.go`   | Mage entrypoint for the `Generate` namespace (`generate:document`)        |
-| `magefiles/release.go`    | Mage entrypoint for the `Release` namespace (`release:manifests`)         |
-| `magefiles/core/core.go`  | Bootstrapping main package for `go run ./magefiles/core`                  |
-| `magefiles/pkg/gen/docs/` | The book's generators - the copied-in pages, and the table of contents    |
-| `magefiles/pkg/release/`  | The clusterctl release artifacts - renders `out/ipam-components.yaml`     |
-| `magefiles/pkg/util/`     | Shared helpers - currently the aligned-table check                        |
+| Path                             | Purpose                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `magefiles/dev.go`               | Mage entrypoint for the `Dev` namespace (`dev:checkTables`, `dev:vendor`)         |
+| `magefiles/generate.go`          | Mage entrypoint for the `Generate` namespace (`generate:document`, `:metadata`)   |
+| `magefiles/release.go`           | Mage entrypoint for the `Release` namespace (`release:manifests`, `:zarfPackage`) |
+| `magefiles/core/core.go`         | Bootstrapping main package for `go run ./magefiles/core`                          |
+| `magefiles/pkg/gen/docs/`        | The book's generators - the copied-in pages, and the table of contents            |
+| `magefiles/pkg/gen/metadata/`    | The metadata.yaml releaseSeries backfill behind `generate:metadata`               |
+| `magefiles/pkg/gen/ociartifact/` | The Cluster API Operator artifact packer behind `release:ociArtifact`             |
+| `magefiles/pkg/release/`         | The clusterctl release artifacts - renders `out/ipam-components.yaml`             |
+| `magefiles/pkg/util/`            | Shared helpers - currently the aligned-table check                                |
 
 ## Target structure rules
 

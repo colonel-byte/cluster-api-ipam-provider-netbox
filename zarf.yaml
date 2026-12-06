@@ -13,7 +13,7 @@ kind: ZarfPackageConfig
 metadata:
   name: cluster-api-ipam-provider-netbox
   description: The NetBox IPAM provider for Cluster API
-  version: 0.0.1 # x-release-please-version
+  version: 0.1.0 # x-release-please-version
   annotations:
     org.opencontainers.image.source: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox
 components:
@@ -29,4 +29,4 @@ components:
           files:
             - config/default
     images:
-      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.0.1 # x-release-please-version
+      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version

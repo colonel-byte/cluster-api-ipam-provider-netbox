@@ -82,6 +82,7 @@ func selfSignedPEM(t *testing.T) []byte {
 
 func poolWithTLS(tls *v1alpha1.TLSSpec) pool {
 	p := &v1alpha1.NetBoxIPPool{}
+	p.Namespace = "ns"
 	p.Spec = v1alpha1.NetBoxPoolSpec{
 		NetBox: v1alpha1.NetBoxInstance{
 			URL:                  "https://netbox.example.com",
@@ -140,12 +141,18 @@ func TestNetboxClientForTLSAuthority(t *testing.T) {
 			},
 		},
 		{
-			name:  "authority explicit namespace",
-			tls:   &v1alpha1.TLSSpec{Authority: &v1alpha1.AuthorityReference{Name: "ca", Namespace: "other"}},
+			name:  "authority explicit own namespace",
+			tls:   &v1alpha1.TLSSpec{Authority: &v1alpha1.AuthorityReference{Name: "ca", Namespace: "ns"}},
 			creds: creds,
 			secrets: map[string]*corev1.Secret{
-				"other/ca": {Data: map[string][]byte{"ca.crt": caPEM}},
+				"ns/ca": {Data: map[string][]byte{"ca.crt": caPEM}},
 			},
+		},
+		{
+			name:    "authority foreign namespace rejected on a namespaced pool",
+			tls:     &v1alpha1.TLSSpec{Authority: &v1alpha1.AuthorityReference{Name: "ca", Namespace: "other"}},
+			creds:   creds,
+			wantErr: "can only reference its own namespace",
 		},
 		{
 			name:    "authority secret missing",
@@ -197,6 +204,17 @@ func TestNetboxClientForTLSAuthority(t *testing.T) {
 			assert.NotNil(t, got)
 		})
 	}
+}
+
+func TestNamespacedPoolCannotUseForeignCredentialsSecret(t *testing.T) {
+	p := poolWithTLS(nil)
+	p.PoolSpec().NetBox.CredentialsSecretRef.Namespace = "other"
+	c := stubGetClient{secrets: map[string]*corev1.Secret{
+		"other/creds": {Data: map[string][]byte{"token": []byte("tok")}},
+	}}
+	_, err := netboxClientFor(context.Background(), c, p, "ns")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "can only reference a Secret in its own namespace")
 }
 
 func TestFetchAuthorityClusterScopedNeedsNamespace(t *testing.T) {

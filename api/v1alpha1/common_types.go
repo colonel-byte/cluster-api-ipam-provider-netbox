@@ -70,7 +70,8 @@ type AuthorityReference struct {
 	Name string `json:"name"`
 
 	// namespace is required for GlobalNetBoxIPPool; a namespaced
-	// NetBoxIPPool defaults to its own namespace.
+	// NetBoxIPPool defaults to its own namespace and may only name its
+	// own namespace.
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 }
@@ -81,7 +82,8 @@ type SecretReference struct {
 	Name string `json:"name"`
 
 	// namespace is required for GlobalNetBoxIPPool; a namespaced
-	// NetBoxIPPool defaults to its own namespace.
+	// NetBoxIPPool defaults to its own namespace and may only name its
+	// own namespace.
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 }

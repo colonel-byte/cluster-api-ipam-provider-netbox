@@ -13,6 +13,7 @@ on:
       - "test/netbox/**"
       - "magefiles/**"
       - ".github/workflows/netbox-integration.yaml"
+      - "release-please-config.json"
   workflow_dispatch:
 
 permissions:

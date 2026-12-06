@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.0...v0.1.1) (2026-12-06)
+
+
+### Features
+
+* **release:** publish zarf package and CAPI Operator install channel ([#57](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/57)) ([04b558a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/04b558af43a1f9fb493003f0cc7ca13dbb713b8f))
+
+
+### Miscellaneous
+
+* **deps:** update golang ([#58](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/58)) ([46a35b9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/46a35b913585e8950151b1be68424f82397a027f))
+
 ## [0.1.0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.0.1...v0.1.0) (2026-12-06)
 
 

@@ -26,7 +26,12 @@ type NetBoxInstance struct {
 
 	// credentialsSecretRef names a Secret holding the API token under the
 	// key "token" and, optionally, a PEM CA bundle under "ca.crt".
+	// tls.authority is the preferred home for the CA bundle.
 	CredentialsSecretRef SecretReference `json:"credentialsSecretRef"`
+
+	// tls configures transport security for the NetBox API.
+	// +optional
+	TLS *TLSSpec `json:"tls,omitempty"`
 
 	// authScheme selects the Authorization header scheme: "Token" for
 	// classic NetBox v3/v4 tokens, "Bearer" for NetBox v4.5+ v2 tokens.
@@ -35,13 +40,39 @@ type NetBoxInstance struct {
 	// +optional
 	AuthScheme string `json:"authScheme,omitempty"`
 
-	// insecureSkipVerify disables TLS certificate verification.
-	// +optional
-	InsecureSkipVerify bool `json:"insecureSkipVerify,omitempty"`
-
 	// timeout bounds each NetBox API request. Defaults to 10s.
 	// +optional
 	Timeout *metav1.Duration `json:"timeout,omitempty"`
+}
+
+// TLSSpec configures transport security for the NetBox API.
+type TLSSpec struct {
+	// authority references a ConfigMap or Secret holding a PEM CA bundle
+	// under the key "ca.crt". It takes precedence over a "ca.crt" key in
+	// the credentials Secret.
+	// +optional
+	Authority *AuthorityReference `json:"authority,omitempty"`
+
+	// insecureSkipVerify disables TLS certificate verification.
+	// +optional
+	InsecureSkipVerify bool `json:"insecureSkipVerify,omitempty"`
+}
+
+// AuthorityReference points at a ConfigMap or Secret holding a CA bundle.
+type AuthorityReference struct {
+	// kind is the referenced object's kind.
+	// +kubebuilder:validation:Enum=Secret;ConfigMap
+	// +kubebuilder:default=Secret
+	// +optional
+	Kind string `json:"kind,omitempty"`
+
+	// +kubebuilder:validation:MinLength=1
+	Name string `json:"name"`
+
+	// namespace is required for GlobalNetBoxIPPool; a namespaced
+	// NetBoxIPPool defaults to its own namespace.
+	// +optional
+	Namespace string `json:"namespace,omitempty"`
 }
 
 // SecretReference points at a Secret.

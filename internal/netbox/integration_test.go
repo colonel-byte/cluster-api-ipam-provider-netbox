@@ -16,6 +16,8 @@ package netbox
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"net/http"
@@ -29,7 +31,9 @@ import (
 // the versioned stacks under test/netbox/ - and are skipped unless
 // NETBOX_TEST_URL is set. NETBOX_TEST_TOKEN and NETBOX_TEST_AUTH_SCHEME
 // ("Token" for NetBox <= v4.4, "Bearer" for v4.5+) select the credential; see
-// test/netbox/README.md for the stacks' values.
+// test/netbox/README.md for the stacks' values. NETBOX_TEST_CA_FILE, when set,
+// is a PEM CA bundle to trust for an https NETBOX_TEST_URL - the stacks'
+// `tls` proxy serves one.
 //
 // The tests stage their own NetBox-side prerequisites (the claim-UID custom
 // field, test prefixes) through the API, the same way the documented admin
@@ -44,11 +48,25 @@ func integrationClient(t *testing.T) *HTTPClient {
 	if baseURL == "" {
 		t.Skip("set NETBOX_TEST_URL to run against a real NetBox; see test/netbox/README.md")
 	}
+	httpClient := &http.Client{Timeout: 30 * time.Second}
+	if caFile := os.Getenv("NETBOX_TEST_CA_FILE"); caFile != "" {
+		pem, err := os.ReadFile(caFile)
+		if err != nil {
+			t.Fatalf("read NETBOX_TEST_CA_FILE: %v", err)
+		}
+		roots := x509.NewCertPool()
+		if !roots.AppendCertsFromPEM(pem) {
+			t.Fatalf("NETBOX_TEST_CA_FILE %s is not parsable PEM", caFile)
+		}
+		httpClient.Transport = &http.Transport{
+			TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
+		}
+	}
 	c, err := New(Config{
 		BaseURL:    baseURL,
 		Token:      os.Getenv("NETBOX_TEST_TOKEN"),
 		AuthScheme: os.Getenv("NETBOX_TEST_AUTH_SCHEME"),
-		HTTPClient: &http.Client{Timeout: 30 * time.Second},
+		HTTPClient: httpClient,
 	})
 	if err != nil {
 		t.Fatalf("New: %v", err)

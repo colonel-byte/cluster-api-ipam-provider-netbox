@@ -61,13 +61,21 @@ func netboxClientFor(ctx context.Context, c client.Client, p pool, defaultNamesp
 	}
 
 	tlsConfig := &tls.Config{MinVersion: tls.VersionTLS12}
-	if spec.NetBox.InsecureSkipVerify {
-		tlsConfig.InsecureSkipVerify = true
+	ca := secret.Data["ca.crt"]
+	caSource := fmt.Sprintf("credentials secret %s \"ca.crt\"", key)
+	if t := spec.NetBox.TLS; t != nil {
+		tlsConfig.InsecureSkipVerify = t.InsecureSkipVerify
+		if t.Authority != nil {
+			var err error
+			if ca, caSource, err = fetchAuthority(ctx, c, t.Authority, defaultNamespace); err != nil {
+				return nil, err
+			}
+		}
 	}
-	if ca := secret.Data["ca.crt"]; len(ca) > 0 {
+	if len(ca) > 0 {
 		roots := x509.NewCertPool()
 		if !roots.AppendCertsFromPEM(ca) {
-			return nil, fmt.Errorf("credentials secret %s has an unparsable \"ca.crt\"", key)
+			return nil, fmt.Errorf("%s is not parsable PEM", caSource)
 		}
 		tlsConfig.RootCAs = roots
 	}
@@ -90,6 +98,43 @@ func netboxClientFor(ctx context.Context, c client.Client, p pool, defaultNamesp
 			netboxAPIRequests.WithLabelValues(method, strconv.Itoa(statusCode)).Inc()
 		},
 	})
+}
+
+// fetchAuthority reads the PEM CA bundle under the key "ca.crt" from the
+// referenced ConfigMap or Secret. The reference's namespace defaults the same
+// way the credentials Secret's does.
+func fetchAuthority(ctx context.Context, c client.Client, ref *v1alpha1.AuthorityReference, defaultNamespace string) ([]byte, string, error) {
+	ns := ref.Namespace
+	if ns == "" {
+		ns = defaultNamespace
+	}
+	if ns == "" {
+		return nil, "", fmt.Errorf("tls.authority.namespace is required for a cluster-scoped pool")
+	}
+	key := types.NamespacedName{Namespace: ns, Name: ref.Name}
+	var data []byte
+	switch ref.Kind {
+	case "ConfigMap":
+		cm := &corev1.ConfigMap{}
+		if err := c.Get(ctx, key, cm); err != nil {
+			return nil, "", fmt.Errorf("fetching tls.authority ConfigMap %s: %w", key, err)
+		}
+		data = []byte(cm.Data["ca.crt"])
+		if len(data) == 0 {
+			data = cm.BinaryData["ca.crt"]
+		}
+	default: // "Secret", the CRD default
+		s := &corev1.Secret{}
+		if err := c.Get(ctx, key, s); err != nil {
+			return nil, "", fmt.Errorf("fetching tls.authority Secret %s: %w", key, err)
+		}
+		data = s.Data["ca.crt"]
+	}
+	source := fmt.Sprintf("tls.authority %s \"ca.crt\"", key)
+	if len(data) == 0 {
+		return nil, "", fmt.Errorf("%s is missing or empty", source)
+	}
+	return data, source, nil
 }
 
 // claimUIDField returns the custom field used for idempotency tracking.

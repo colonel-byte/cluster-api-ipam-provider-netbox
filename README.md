@@ -93,6 +93,20 @@ spec:
 
 The controller reserves the next available IP in the prefix, records the claim's UID in the `capi_claim_uid` custom field, and answers the claim with an `IPAddress` carrying the address, prefix length, and gateway. `GlobalNetBoxIPPool` is the cluster-scoped variant; its `credentialsSecretRef` must name an explicit `namespace`.
 
+A private CA can also live outside the credentials Secret: `spec.netbox.tls.authority` references a Secret or ConfigMap holding the PEM bundle under the key `ca.crt`, and takes precedence over a `ca.crt` key in the credentials Secret. Like `credentialsSecretRef`, the reference on a `GlobalNetBoxIPPool` must name an explicit `namespace`.
+
+```yaml
+spec:
+  netbox:
+    url: https://netbox.example.com
+    credentialsSecretRef:
+      name: netbox-api-credentials
+    tls:
+      authority:
+        kind: ConfigMap # or Secret, the default
+        name: private-ca
+```
+
 ### Per-claim annotations
 
 Annotations on an `IPAddressClaim` override what is written to its NetBox IP, without needing a pool per shape. Changing one on a live claim updates the NetBox IP on the next reconcile.

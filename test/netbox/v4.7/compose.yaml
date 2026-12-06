@@ -15,6 +15,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+  tls:
+    extends:
+      file: ../compose.common.yaml
+      service: tls
   postgres:
     extends:
       file: ../compose.common.yaml

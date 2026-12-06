@@ -10,11 +10,17 @@ docker compose -f test/netbox/v4.7/compose.yaml down
 
 `--wait` blocks until the healthcheck passes; first boot runs database migrations and takes a few minutes. The host port defaults to 8080 and is settable with `NETBOX_PORT`, so two versions can run side by side.
 
+A `tls` service (Caddy) also terminates TLS in front of NetBox at `https://localhost:8443` (settable with `NETBOX_TLS_PORT`), using a self-signed internal CA, for exercising the client's custom-CA path. Copy the CA to trust out of the container:
+
+```sh
+docker compose -f test/netbox/v4.7/compose.yaml cp tls:/data/caddy/pki/authorities/local/root.crt ca.crt
+```
+
 ## Supported versions
 
 The supported minor lines are the version directories themselves: [`v4.2/`](v4.2/), [`v4.3/`](v4.3/), [`v4.4/`](v4.4/), [`v4.5/`](v4.5/), [`v4.6/`](v4.6/), [`v4.7/`](v4.7/).
 
-Each directory names a supported minor line; the tag inside its `compose.yaml` carries the exact patch version, pinned to a digest, so a given checkout always runs the exact same bytes. The split in ownership: which minor lines exist is a decision about what the provider supports, while staying current within a line is Renovate's job - a `# renovate: datasource=docker versioning=regex:...` comment above each `image:` line (read by a custom manager in `.github/renovate.json5`, which also hands this image off from the docker-compose manager) makes tags outside that line invalid versions, so Renovate moves each file along its own line (`v4.7.6@sha256:...` to `v4.7.7@sha256:...`) and never across lines. The bump procedure: when a new NetBox minor releases, copy the newest version directory, change the tag, digest, and the minor in the `versioning=` comment in its `compose.yaml`, and add it to the list above and any CI matrix; drop a directory only when support for that version is deliberately ended. The `postgres` and `valkey` images in `compose.common.yaml` are ordinary pins, owned by Renovate's `docker-compose` manager.
+Each directory names a supported minor line; the tag inside its `compose.yaml` carries the exact patch version, pinned to a digest, so a given checkout always runs the exact same bytes. The split in ownership: which minor lines exist is a decision about what the provider supports, while staying current within a line is Renovate's job - a `# renovate: datasource=docker versioning=regex:...` comment above each `image:` line (read by a custom manager in `.github/renovate.json5`, which also hands this image off from the docker-compose manager) makes tags outside that line invalid versions, so Renovate moves each file along its own line (`v4.7.6@sha256:...` to `v4.7.7@sha256:...`) and never across lines. The bump procedure: when a new NetBox minor releases, copy the newest version directory, change the tag, digest, and the minor in the `versioning=` comment in its `compose.yaml`, and add it to the list above and any CI matrix; drop a directory only when support for that version is deliberately ended. The `postgres`, `valkey`, and `caddy` images in `compose.common.yaml` are ordinary pins, owned by Renovate's `docker-compose` manager.
 
 ## Credentials
 
@@ -40,7 +46,7 @@ NETBOX_TEST_AUTH_SCHEME=Bearer \
 docker compose -f test/netbox/v4.7/compose.yaml down
 ```
 
-For v4.2-v4.4 use `NETBOX_TEST_AUTH_SCHEME=Token` and the classic token from the table above. The tests stage their own prerequisites (the `capi_claim_uid` custom field and dedicated TEST-NET prefixes) through the API and clean up the prefixes afterwards, so a stack can be reused across runs.
+For v4.2-v4.4 use `NETBOX_TEST_AUTH_SCHEME=Token` and the classic token from the table above. To run through the TLS proxy instead - which is what `test:integration` does - use `NETBOX_TEST_URL=https://localhost:8443` and point `NETBOX_TEST_CA_FILE` at the copied-out `root.crt`. The tests stage their own prerequisites (the `capi_claim_uid` custom field and dedicated TEST-NET prefixes) through the API and clean up the prefixes afterwards, so a stack can be reused across runs.
 
 ## Running the end-to-end tests
 

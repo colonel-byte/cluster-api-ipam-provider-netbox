@@ -133,10 +133,28 @@ func (s Stack) RunTests(run, pkg string) (err error) {
 			err = fmt.Errorf("%s: compose down: %w", s.Version, downErr)
 		}
 	}()
+	// The tests run through the stack's TLS-terminating proxy so the
+	// client's custom-CA path is what gets exercised; copy out the CA the
+	// proxy self-signed with.
+	caDir, err := os.MkdirTemp("", "netboxit-ca-")
+	if err != nil {
+		return fmt.Errorf("%s: %w", s.Version, err)
+	}
+	defer func() {
+		if rmErr := os.RemoveAll(caDir); rmErr != nil {
+			fmt.Printf("warning: removing %s: %v\n", caDir, rmErr)
+		}
+	}()
+	caFile := filepath.Join(caDir, "ca.crt")
+	if cpErr := command("docker", "compose", "-f", compose, "cp",
+		"tls:/data/caddy/pki/authorities/local/root.crt", caFile).Run(); cpErr != nil {
+		return fmt.Errorf("%s: copying proxy CA: %w", s.Version, cpErr)
+	}
 	fmt.Printf("==> %s: go test -run %s %s\n", s.Version, run, pkg)
 	test := command("go", "test", "-run", run, "-count=1", pkg)
 	test.Env = append(os.Environ(),
-		"NETBOX_TEST_URL=http://localhost:8080",
+		"NETBOX_TEST_URL=https://localhost:8443",
+		"NETBOX_TEST_CA_FILE="+caFile,
 		"NETBOX_TEST_TOKEN="+s.Token,
 		"NETBOX_TEST_AUTH_SCHEME="+s.AuthScheme,
 	)

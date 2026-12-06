@@ -60,6 +60,16 @@ services:
             )
             print("seeded deterministic v2 token")
 
+  # TLS termination in front of netbox with a self-signed (internal CA) cert,
+  # for exercising the client's custom-CA path. The CA to trust is written to
+  # /data/caddy/pki/authorities/local/root.crt inside the container; copy it
+  # out with `docker compose cp tls:<that path> <dest>`.
+  tls:
+    image: docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    command: ["caddy", "reverse-proxy", "--from", "https://localhost:8443", "--to", "netbox:8080", "--internal-certs"]
+    ports:
+      - "${NETBOX_TLS_PORT:-8443}:8443"
+
   postgres:
     image: docker.io/library/postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     environment:

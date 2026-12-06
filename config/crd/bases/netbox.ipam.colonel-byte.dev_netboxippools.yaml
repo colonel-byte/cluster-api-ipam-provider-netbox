@@ -109,6 +109,7 @@ spec:
                     description: |-
                       credentialsSecretRef names a Secret holding the API token under the
                       key "token" and, optionally, a PEM CA bundle under "ca.crt".
+                      tls.authority is the preferred home for the CA bundle.
                     properties:
                       name:
                         minLength: 1
@@ -121,13 +122,42 @@ spec:
                     required:
                     - name
                     type: object
-                  insecureSkipVerify:
-                    description: insecureSkipVerify disables TLS certificate verification.
-                    type: boolean
                   timeout:
                     description: timeout bounds each NetBox API request. Defaults
                       to 10s.
                     type: string
+                  tls:
+                    description: tls configures transport security for the NetBox
+                      API.
+                    properties:
+                      authority:
+                        description: |-
+                          authority references a ConfigMap or Secret holding a PEM CA bundle
+                          under the key "ca.crt". It takes precedence over a "ca.crt" key in
+                          the credentials Secret.
+                        properties:
+                          kind:
+                            default: Secret
+                            description: kind is the referenced object's kind.
+                            enum:
+                            - Secret
+                            - ConfigMap
+                            type: string
+                          name:
+                            minLength: 1
+                            type: string
+                          namespace:
+                            description: |-
+                              namespace is required for GlobalNetBoxIPPool; a namespaced
+                              NetBoxIPPool defaults to its own namespace.
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      insecureSkipVerify:
+                        description: insecureSkipVerify disables TLS certificate verification.
+                        type: boolean
+                    type: object
                   url:
                     description: url is the NetBox root URL, e.g. "https://netbox.example.com".
                     minLength: 1

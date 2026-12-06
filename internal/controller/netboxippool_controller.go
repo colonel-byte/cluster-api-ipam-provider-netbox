@@ -35,7 +35,7 @@ type NetBoxIPPoolReconciler struct {
 // +kubebuilder:rbac:groups=netbox.ipam.colonel-byte.dev,resources=netboxippools;globalnetboxippools,verbs=get;list;watch
 // +kubebuilder:rbac:groups=netbox.ipam.colonel-byte.dev,resources=netboxippools/status;globalnetboxippools/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=netbox.ipam.colonel-byte.dev,resources=netboxippools/finalizers;globalnetboxippools/finalizers,verbs=update
-// +kubebuilder:rbac:groups="",resources=secrets,verbs=get;list;watch
+// +kubebuilder:rbac:groups="",resources=secrets;configmaps,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
 
 // Reconcile resolves the pool's NetBox prefix and reports health and

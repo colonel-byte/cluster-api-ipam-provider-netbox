@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-9c1552a7.js";
+            window.path_to_searchindex_js = "searchindex-da7d6807.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-30332cd5.js"></script>
@@ -190,7 +190,7 @@
 <p>A <a href="https://cluster-api.sigs.k8s.io/">Cluster API</a> IPAM provider backed by <a href="https://netbox.dev/">NetBox</a>. It satisfies CAPI’s IPAM contract (<code>ipam.cluster.x-k8s.io</code>): infrastructure providers create <code>IPAddressClaim</code>s against a <code>NetBoxIPPool</code> or <code>GlobalNetBoxIPPool</code>, and this controller allocates the address atomically from a NetBox Prefix, writes the claim’s identity back into NetBox for idempotency, and releases the address when the claim is deleted. NetBox stays the source of truth for every address a cluster holds.</p>
 <p>It is built for air-gapped and offline networks: the module is fully vendored, the release builds with <code>GOPROXY=off</code>, and the controller needs to reach only the Kubernetes API server and the NetBox API.</p>
 <h2 id="status"><a class="header" href="#status">Status</a></h2>
-<p>Early development. The provider works end to end - pool resolution, atomic allocation, idempotent crash recovery, drift correction, per-claim annotations, Prometheus metrics, and release - against a NetBox Prefix or IP Range. Nothing is released yet.</p>
+<p>Early development, pre-1.0: the API types are <code>v1alpha1</code> and may change between minor releases. The provider works end to end - pool resolution, atomic allocation, idempotent crash recovery, drift correction, per-claim annotations, Prometheus metrics, and release - against a NetBox Prefix or IP Range.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
 <p>Two reconciliation loops:</p>
 <ol>
@@ -255,7 +255,7 @@ spec:
     kind: NetBoxIPPool
     name: workload-pool
 </code></pre>
-<p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>.</p>
+<p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>. A namespaced <code>NetBoxIPPool</code> may only reference Secrets and ConfigMaps in its own namespace.</p>
 <p>A private CA can also live outside the credentials Secret: <code>spec.netbox.tls.authority</code> references a Secret or ConfigMap holding the PEM bundle under the key <code>ca.crt</code>, and takes precedence over a <code>ca.crt</code> key in the credentials Secret. Like <code>credentialsSecretRef</code>, the reference on a <code>GlobalNetBoxIPPool</code> must name an explicit <code>namespace</code>.</p>
 <pre><code class="language-yaml">spec:
   netbox:

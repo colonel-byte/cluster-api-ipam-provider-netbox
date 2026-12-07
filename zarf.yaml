@@ -14,7 +14,7 @@ kind: ZarfPackageConfig
 metadata:
   name: cluster-api-ipam-provider-netbox
   description: The NetBox IPAM provider for Cluster API
-  version: 0.1.0 # x-release-please-version
+  version: 0.1.1 # x-release-please-version
   annotations:
     org.opencontainers.image.source: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox
 components:
@@ -30,7 +30,7 @@ components:
           files:
             - config/default
     images:
-      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version
+      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.1 # x-release-please-version
 
   - name: rancher-turtle-artifacts
     description: The provider's components as one OCI artifact, which the Cluster API Operator and Rancher Turtles install from
@@ -38,8 +38,8 @@ components:
     # without the Turtles CRDs - hence opt-in. See docs/guides/rancher-turtles.md.
     optional: true
     images:
-      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version
-      - name: ghcr.io/colonel-byte/turtle/ipam-netbox:v0.1.0 # x-release-please-version
+      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.1 # x-release-please-version
+      - name: ghcr.io/colonel-byte/turtle/ipam-netbox:v0.1.1 # x-release-please-version
     manifests:
       - name: ipam
         serverSideApply: auto
@@ -55,7 +55,7 @@ components:
     # Deploy this or rancher-turtle-artifacts, never both. See docs/guides/sig-operator.md.
     optional: true
     images:
-      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.0 # x-release-please-version
+      - name: ghcr.io/colonel-byte/cluster-api-ipam-provider-netbox-controller:0.1.1 # x-release-please-version
     manifests:
       - name: ipam
         serverSideApply: auto

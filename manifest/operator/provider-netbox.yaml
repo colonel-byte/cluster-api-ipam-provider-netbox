@@ -21,7 +21,7 @@ metadata:
   name: netbox
   namespace: cluster-api-ipam-provider-netbox-system
 spec:
-  version: v0.1.0 # x-release-please-version
+  version: v0.1.1 # x-release-please-version
   fetchConfig:
     selector:
       matchLabels:

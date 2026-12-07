@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.2...v0.1.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **release:** replace cosign.pub with the key matching the signing secret ([#65](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/65)) ([03b649d](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/03b649da89a356e42d26209a895f7081f4a70cff))
+
 ## [0.1.2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.1...v0.1.2) (2026-12-07)
 
 

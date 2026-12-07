@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.2.0...v0.2.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **controller:** ignore non-NetBox claims and surface a missing claim UID field ([#73](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/73)) ([1f52857](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/1f52857dfb01f00c054461a8e2ca463aa54a26a6))
+
+
+### Miscellaneous
+
+* **deps:** update cgr.dev/chainguard/static:latest docker digest to 9616212 ([#69](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/69)) ([a6b77f9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/a6b77f90fa91a9dc9b19a78b0071f0a75a497a19))
+* **deps:** update golang.org/x/tools digest to 7ff1400 ([#70](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/70)) ([fd1e2e6](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/fd1e2e684ed94bce7104524b02cc51160078f2c5))
+* **deps:** update module github.com/go-openapi/jsonpointer to v1.0.4 ([#71](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/71)) ([6587d6d](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/6587d6dd42df68087c04f26e095529324e1b8efc))
+
 ## [0.2.0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.3...v0.2.0) (2026-12-07)
 
 

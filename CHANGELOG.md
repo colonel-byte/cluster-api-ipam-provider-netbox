@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.1...v0.1.2) (2026-12-07)
+
+
+### Miscellaneous
+
+* **deps:** update dependency zarf-dev/zarf to v1.1.0 ([#62](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/62)) ([27c3606](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/27c3606b1e29d64d18be771351abf6a3e37f7626))
+* **deps:** update golang.org/x/tools digest to ff760d9 ([#60](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/60)) ([3542ff6](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/3542ff6407c7db976bd9e4e9563b26ce7c58c180))
+* **deps:** update renovatebot/github-action action to v48.0.2 ([#61](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/61)) ([8d883d8](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/8d883d8611df0fdb493884fe36b74b6b44be1d64))
+
 ## [0.1.1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.0...v0.1.1) (2026-12-06)
 
 

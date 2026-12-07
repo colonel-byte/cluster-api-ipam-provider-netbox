@@ -36,7 +36,9 @@ services:
       timeout: 5s
       retries: 10
       # First boot runs database migrations, which dominate startup time.
-      start_period: 180s
+      # 180s was enough locally but newer versions intermittently exceed it
+      # on CI runners (v4.7 took >270s), so give migrations a wider grace.
+      start_period: 360s
 
   # One-shot that seeds the deterministic superuser token on images whose entrypoint
   # ignores SUPERUSER_API_KEY. Only version files that need it wire it in (with the

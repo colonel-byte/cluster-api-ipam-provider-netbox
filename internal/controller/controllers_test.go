@@ -25,6 +25,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
+	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	ipamv1 "sigs.k8s.io/cluster-api/api/ipam/v1beta2"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
@@ -629,4 +630,65 @@ func TestMetricsCountAllocationsAndAPIRequests(t *testing.T) {
 
 	assert.GreaterOrEqual(t, counterValue(t, "ip_allocations_total"), allocsBefore+1)
 	assert.Greater(t, counterValue(t, "netbox_api_requests_total"), requestsBefore)
+}
+
+// TestClaimNonNetBoxPoolIgnored covers the issue where claims referencing
+// another provider's pool were enqueued via the Cluster watch and failed with
+// "unsupported pool kind", mutating finalizers on claims this provider does
+// not own. Such a claim must stay untouched and delete cleanly.
+func TestClaimNonNetBoxPoolIgnored(t *testing.T) {
+	if testing.Short() {
+		t.Skip("envtest suite")
+	}
+	ctx := context.Background()
+
+	cluster := &clusterv1.Cluster{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "ignore-cluster",
+			Namespace: testNamespace,
+		},
+		// The CRD requires spec; an all-zero ClusterSpec is omitted by
+		// omitempty, so set one inert field.
+		Spec: clusterv1.ClusterSpec{
+			ControlPlaneEndpoint: clusterv1.APIEndpoint{Host: "localhost", Port: 6443},
+		},
+	}
+	claim := &ipamv1.IPAddressClaim{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "claim-other-provider",
+			Namespace: testNamespace,
+		},
+		Spec: ipamv1.IPAddressClaimSpec{
+			ClusterName: cluster.Name,
+			PoolRef: ipamv1.IPPoolReference{
+				APIGroup: "ipam.cluster.x-k8s.io",
+				Kind:     "InClusterIPPool",
+				Name:     "some-pool",
+			},
+		},
+	}
+	require.NoError(t, k8sClient.Create(ctx, claim))
+	// Creating the Cluster fires the Cluster watch; its mapper must skip the
+	// non-NetBox claim.
+	require.NoError(t, k8sClient.Create(ctx, cluster))
+	t.Cleanup(func() {
+		if err := k8sClient.Delete(ctx, cluster); err != nil && !apierrors.IsNotFound(err) {
+			t.Errorf("deleting cluster: %v", err)
+		}
+	})
+
+	require.Never(t, func() bool {
+		c := &ipamv1.IPAddressClaim{}
+		if err := k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), c); err != nil {
+			return true
+		}
+		return len(c.Finalizers) > 0
+	}, 3*time.Second, 250*time.Millisecond, "non-NetBox claim was mutated")
+	err := k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), &ipamv1.IPAddress{})
+	assert.True(t, apierrors.IsNotFound(err), "IPAddress created for a non-NetBox claim")
+
+	require.NoError(t, k8sClient.Delete(ctx, claim))
+	require.Eventually(t, func() bool {
+		return apierrors.IsNotFound(k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), &ipamv1.IPAddressClaim{}))
+	}, 5*time.Second, 100*time.Millisecond, "claim stuck on a finalizer")
 }

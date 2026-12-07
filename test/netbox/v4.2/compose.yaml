@@ -15,6 +15,17 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+  # Reserves ten TEST-NET-3 IPs on first boot so tests run against a NetBox
+  # that already holds unrelated addresses. See ../compose.common.yaml.
+  ip-seed:
+    extends:
+      file: ../compose.common.yaml
+      service: ip-seed
+    # renovate: datasource=docker versioning=regex:^v(?<major>4)\.(?<minor>2)\.(?<patch>\d+)$
+    image: docker.io/netboxcommunity/netbox:v4.2.9@sha256:7bf0eb72ba8079ebbc053f0d324654b3482bafde2f34ff07fa6777533171c337
+    depends_on:
+      netbox:
+        condition: service_healthy
   tls:
     extends:
       file: ../compose.common.yaml

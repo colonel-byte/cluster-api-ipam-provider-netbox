@@ -59,6 +59,10 @@ go run ./magefiles/core test:e2eVersion v4.7  # a single stack
 
 Or by hand, with a stack already up: `go test -run TestE2E -count=1 ./internal/controller/` with the `NETBOX_TEST_*` variables set as above.
 
+## Pre-seeded data
+
+An `ip-seed` one-shot in every version file reserves ten IP addresses under TEST-NET-3 (`203.0.113.1/24` - `203.0.113.10/24`) on first boot, so each stack looks like a brownfield NetBox that already holds addresses unrelated to the tests. That is the condition under which a silently-ignored `cf_*` filter returns someone else's IPs, and tests rely on it being present. The tests themselves allocate under TEST-NET-1 (integration) and TEST-NET-2 (e2e), so the seeded addresses never collide with them.
+
 ## What the compose files do not do
 
-They do not create the `capi_claim_uid` custom field, tags, or test prefixes. Those are the NetBox-side prerequisites an admin stages in production, and tests should stage them the same way - through the API, against the documented procedure - so the tests also prove the procedure.
+They do not create the `capi_claim_uid` custom field, tags, or test prefixes. Those are the NetBox-side prerequisites an admin stages in production, and tests should stage them the same way - through the API, against the documented procedure - so the tests also prove the procedure. The seeded TEST-NET-3 addresses above are background data, not a prerequisite.

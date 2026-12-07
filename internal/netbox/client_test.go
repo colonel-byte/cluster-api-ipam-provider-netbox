@@ -208,7 +208,7 @@ func TestFindIPByClaimUID(t *testing.T) {
 		writeJSON(t, w, 200, list[IPAddress]{})
 	}))
 	_, err = missing.FindIPByClaimUID(context.Background(), "nope")
-	assert.ErrorIs(t, err, ErrNotFound)
+	require.ErrorIs(t, err, ErrNotFound)
 
 	unconfiguredCF := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(t, w, 200, list[IPAddress]{

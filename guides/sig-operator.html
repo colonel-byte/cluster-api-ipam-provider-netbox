@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b97ee065.js";
+            window.path_to_searchindex_js = "../searchindex-dc407757.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-3a209f13.js"></script>
@@ -186,16 +186,16 @@
 <p>The <a href="https://cluster-api-operator.sigs.k8s.io">Cluster API Operator</a> is the sig-maintained operator that <a href="rancher-turtles.html">Rancher Turtles</a> wraps, and it installs providers the same way Turtles does - declare an object, the operator fetches and applies the components. This guide is for clusters running the operator on its own, without Turtles; everything else about the provider - the CRDs, the controller, the flags - is the same install however the components arrive.</p>
 <h2 id="declare-the-provider"><a class="header" href="#declare-the-provider">Declare the provider</a></h2>
 <p>Where Turtles has one <code>CAPIProvider</code> kind with a <code>spec.type</code>, the operator has a kind per type, in its own API group. The namespace is not created for you, and the operator installs the provider into the namespace of the object that asked for it - using the one this repository’s manifests already name keeps log commands portable:</p>
-<pre><code class="language-sh">kubectl create namespace cluster-api-ipam-provider-netbox-system
+<pre><code class="language-sh">kubectl create namespace caipn-system
 </code></pre>
 <!-- x-release-please-start-version -->
 <pre><code class="language-yaml">apiVersion: operator.cluster.x-k8s.io/v1alpha2
 kind: IPAMProvider
 metadata:
   name: netbox
-  namespace: cluster-api-ipam-provider-netbox-system
+  namespace: caipn-system
 spec:
-  version: v0.1.3
+  version: v0.2.0
   fetchConfig:
     url: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases
 </code></pre>
@@ -225,7 +225,7 @@ spec:
 <h3 id="or-let-the-zarf-package-carry-it"><a class="header" href="#or-let-the-zarf-package-carry-it">Or let the Zarf package carry it</a></h3>
 <p>The ConfigMap and the object above are pre-rendered into the air-gapped Zarf package as its <code>sig-operator-artifacts</code> component - the operator-flavoured twin of <code>rancher-turtle-artifacts</code>, carrying the same ConfigMap with an <code>IPAMProvider</code> object in place of the <code>CAPIProvider</code> wrapper:</p>
 <!-- x-release-please-start-version -->
-<pre><code class="language-sh">zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.1.3.tar.zst \
+<pre><code class="language-sh">zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.2.0.tar.zst \
   --components sig-operator-artifacts
 </code></pre>
 <!-- x-release-please-end-version -->

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.3...v0.2.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **manifests:** rename the controller namespace to caipn-system ([#67](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/67))
+
+### Bug Fixes
+
+* **manifests:** rename the controller namespace to caipn-system ([#67](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/67)) ([7c81d7a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/7c81d7a52d5ba1dc58b2889d68834e9fa78867ff))
+
 ## [0.1.3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.1.2...v0.1.3) (2026-12-07)
 
 

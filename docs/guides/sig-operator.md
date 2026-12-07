@@ -18,7 +18,7 @@ metadata:
   name: netbox
   namespace: cluster-api-ipam-provider-netbox-system
 spec:
-  version: v0.1.1
+  version: v0.1.2
   fetchConfig:
     url: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases
 ```
@@ -53,7 +53,7 @@ The ConfigMap and the object above are pre-rendered into the air-gapped Zarf pac
 
 <!-- x-release-please-start-version -->
 ```sh
-zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.1.1.tar.zst \
+zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.1.2.tar.zst \
   --components sig-operator-artifacts
 ```
 <!-- x-release-please-end-version -->

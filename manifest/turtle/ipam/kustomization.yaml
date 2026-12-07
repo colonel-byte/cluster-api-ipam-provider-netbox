@@ -19,7 +19,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 configMapGenerator:
-  - name: v0.1.1 # x-release-please-version
+  - name: v0.1.2 # x-release-please-version
     namespace: cluster-api-ipam-provider-netbox-system
     files:
       - components=ipam-components.yaml

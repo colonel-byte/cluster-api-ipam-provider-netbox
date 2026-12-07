@@ -157,15 +157,23 @@ func TestListPagination(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("offset") == "1" {
 			writeJSON(t, w, 200, list[IPAddress]{
-				Count:   2,
-				Results: []IPAddress{{ID: 2, Address: "10.0.0.2/24"}},
+				Count: 2,
+				Results: []IPAddress{{
+					ID:           2,
+					Address:      "10.0.0.2/24",
+					CustomFields: map[string]any{"capi_claim_uid": "u"},
+				}},
 			})
 			return
 		}
 		writeJSON(t, w, 200, list[IPAddress]{
-			Count:   2,
-			Next:    baseURL + "/api/ipam/ip-addresses/?cf_capi_claim_uid=u&offset=1",
-			Results: []IPAddress{{ID: 1, Address: "10.0.0.1/24"}},
+			Count: 2,
+			Next:  baseURL + "/api/ipam/ip-addresses/?cf_capi_claim_uid=u&offset=1",
+			Results: []IPAddress{{
+				ID:           1,
+				Address:      "10.0.0.1/24",
+				CustomFields: map[string]any{"capi_claim_uid": "u"},
+			}},
 		})
 	})
 	srv := httptest.NewServer(handler)
@@ -184,8 +192,12 @@ func TestFindIPByClaimUID(t *testing.T) {
 		assert.Equal(t, "/api/ipam/ip-addresses/", r.URL.Path)
 		assert.Equal(t, "abc-123", r.URL.Query().Get("cf_capi_claim_uid"))
 		writeJSON(t, w, 200, list[IPAddress]{
-			Count:   1,
-			Results: []IPAddress{{ID: 9, Address: "10.0.0.9/24"}},
+			Count: 1,
+			Results: []IPAddress{{
+				ID:           9,
+				Address:      "10.0.0.9/24",
+				CustomFields: map[string]any{"capi_claim_uid": "abc-123"},
+			}},
 		})
 	}))
 	ip, err := c.FindIPByClaimUID(context.Background(), "abc-123")
@@ -196,7 +208,35 @@ func TestFindIPByClaimUID(t *testing.T) {
 		writeJSON(t, w, 200, list[IPAddress]{})
 	}))
 	_, err = missing.FindIPByClaimUID(context.Background(), "nope")
-	assert.ErrorIs(t, err, ErrNotFound)
+	require.ErrorIs(t, err, ErrNotFound)
+
+	unconfiguredCF := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(t, w, 200, list[IPAddress]{
+			Count: 2,
+			Results: []IPAddress{
+				{ID: 1, Address: "10.0.0.1/24", CustomFields: map[string]any{}},
+				{ID: 2, Address: "10.0.0.2/24", CustomFields: map[string]any{}},
+			},
+		})
+	}))
+	_, err = unconfiguredCF.FindIPByClaimUID(context.Background(), "abc-123")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), `custom field "capi_claim_uid" is not configured on ipam.ipaddress in NetBox`)
+	require.NotErrorIs(t, err, ErrAmbiguous)
+
+	nilCF := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(t, w, 200, list[IPAddress]{
+			Count: 2,
+			Results: []IPAddress{
+				{ID: 1, Address: "10.0.0.1/24"},
+				{ID: 2, Address: "10.0.0.2/24"},
+			},
+		})
+	}))
+	_, err = nilCF.FindIPByClaimUID(context.Background(), "abc-123")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), `custom field "capi_claim_uid" is not configured on ipam.ipaddress in NetBox`)
+	require.NotErrorIs(t, err, ErrAmbiguous)
 }
 
 func TestAllocateNextIP(t *testing.T) {

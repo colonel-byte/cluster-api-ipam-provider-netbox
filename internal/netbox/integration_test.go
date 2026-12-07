@@ -23,6 +23,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -201,6 +202,39 @@ func TestIntegrationLifecycle(t *testing.T) {
 	}
 	if err := c.DeleteIP(ctx, ip.ID); err != nil {
 		t.Fatalf("DeleteIP of deleted IP: want nil (404 tolerated), got %v", err)
+	}
+}
+
+// TestIntegrationUnconfiguredClaimUIDField proves the failure mode against a
+// live NetBox: an unknown cf_* filter is silently ignored and the query
+// returns every IP in the instance, so a client whose ClaimUIDField does not
+// exist in NetBox must report the missing custom field instead of
+// ErrAmbiguous - or worse, matching a single unrelated IP.
+func TestIntegrationUnconfiguredClaimUIDField(t *testing.T) {
+	c := integrationClient(t)
+	ctx := context.Background()
+	ensureClaimUIDField(ctx, t, c)
+	prefix := stagePrefix(ctx, t, c, "192.0.2.48/30")
+
+	// Seed one unrelated IP so the unfiltered result set is non-empty.
+	req := NewAllocateIPRequest("active", "", "capi integration test", nil, map[string]any{
+		c.cfg.ClaimUIDField: fmt.Sprintf("it-seed-%d", time.Now().UnixNano()),
+	})
+	if _, err := c.AllocateNextIP(ctx, prefix.ID, req); err != nil {
+		t.Fatalf("AllocateNextIP: %v", err)
+	}
+
+	missing := *c
+	missing.cfg.ClaimUIDField = "capi_claim_uid_not_configured"
+	_, err := missing.FindIPByClaimUID(ctx, "it-any-uid")
+	if err == nil {
+		t.Fatal("FindIPByClaimUID with unconfigured field: want error, got nil")
+	}
+	if errors.Is(err, ErrAmbiguous) || errors.Is(err, ErrNotFound) {
+		t.Fatalf("FindIPByClaimUID with unconfigured field: want missing-field error, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "is not configured on ipam.ipaddress") {
+		t.Fatalf("FindIPByClaimUID with unconfigured field: unexpected error: %v", err)
 	}
 }
 

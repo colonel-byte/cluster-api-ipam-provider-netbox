@@ -23,16 +23,23 @@ import (
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/cluster-api-ipam-provider-in-cluster/pkg/ipamutil"
 	ipampredicates "sigs.k8s.io/cluster-api-ipam-provider-in-cluster/pkg/predicates"
+	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	ipamv1 "sigs.k8s.io/cluster-api/api/ipam/v1beta2"
+	"sigs.k8s.io/cluster-api/util/annotations"
+	capipredicates "sigs.k8s.io/cluster-api/util/predicates"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/event"
+	ctrlhandler "sigs.k8s.io/controller-runtime/pkg/handler"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
+	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	v1alpha1 "github.com/colonel-byte/cluster-api-ipam-provider-netbox/api/v1alpha1"
 	"github.com/colonel-byte/cluster-api-ipam-provider-netbox/internal/netbox"
@@ -115,6 +122,122 @@ func lockForPool(key string) *sync.Mutex {
 	m := &sync.Mutex{}
 	poolLocks[key] = m
 	return m
+}
+
+// ClaimReconciler wraps ipamutil.ClaimReconciler so IPAddressClaims
+// referencing non-NetBox pool kinds (for example, enqueued via the Cluster
+// watch) are ignored without error or finalizer mutation.
+type ClaimReconciler struct {
+	Client           client.Client
+	Scheme           *runtime.Scheme
+	WatchFilterValue string
+	inner            *ipamutil.ClaimReconciler
+}
+
+// isNetBoxPoolRef reports whether ref targets a NetBoxIPPool or GlobalNetBoxIPPool.
+func isNetBoxPoolRef(ref ipamv1.IPPoolReference) bool {
+	if ref.APIGroup != v1alpha1.GroupVersion.Group {
+		return false
+	}
+	return ref.Kind == poolKind || ref.Kind == globalPoolKind
+}
+
+// Reconcile ignores claims that do not reference a NetBox pool and delegates
+// the rest to ipamutil.ClaimReconciler.
+func (r *ClaimReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
+	claim := &ipamv1.IPAddressClaim{}
+	if err := r.Client.Get(ctx, req.NamespacedName, claim); err != nil {
+		if apierrors.IsNotFound(err) {
+			return ctrl.Result{}, nil
+		}
+		return ctrl.Result{}, err
+	}
+	if !isNetBoxPoolRef(claim.Spec.PoolRef) {
+		return ctrl.Result{}, nil
+	}
+	return r.delegate().Reconcile(ctx, req)
+}
+
+func (r *ClaimReconciler) delegate() *ipamutil.ClaimReconciler {
+	if r.inner == nil {
+		r.inner = &ipamutil.ClaimReconciler{
+			Client:           r.Client,
+			Scheme:           r.Scheme,
+			Adapter:          &NetBoxProviderAdapter{},
+			WatchFilterValue: r.WatchFilterValue,
+		}
+	}
+	return r.inner
+}
+
+// SetupWithManager registers the claim controller, filtering Cluster-triggered
+// claim enqueues to NetBox pool references.
+func (r *ClaimReconciler) SetupWithManager(ctx context.Context, mgr ctrl.Manager) error {
+	if err := mgr.GetFieldIndexer().IndexField(ctx, &ipamv1.IPAddressClaim{}, "clusterName", indexClaimClusterName); err != nil {
+		return fmt.Errorf("failed to register indexer for IPAddressClaim: %w", err)
+	}
+
+	b := ctrl.NewControllerManagedBy(mgr).
+		WithEventFilter(capipredicates.ResourceNotPausedAndHasFilterLabel(mgr.GetScheme(), ctrl.LoggerFrom(ctx), r.WatchFilterValue)).
+		Watches(
+			&clusterv1.Cluster{},
+			ctrlhandler.EnqueueRequestsFromMapFunc(r.clusterToNetBoxIPClaims),
+			builder.WithPredicates(predicate.Funcs{
+				UpdateFunc: func(e event.UpdateEvent) bool {
+					oldCluster, okOld := e.ObjectOld.(*clusterv1.Cluster)
+					newCluster, okNew := e.ObjectNew.(*clusterv1.Cluster)
+					return okOld && okNew &&
+						annotations.IsPaused(oldCluster, oldCluster) && !annotations.IsPaused(newCluster, newCluster)
+				},
+				CreateFunc: func(e event.CreateEvent) bool {
+					cluster, ok := e.Object.(*clusterv1.Cluster)
+					return ok && !annotations.IsPaused(cluster, cluster)
+				},
+				DeleteFunc: func(e event.DeleteEvent) bool {
+					cluster, ok := e.Object.(*clusterv1.Cluster)
+					return ok && !annotations.IsPaused(cluster, cluster)
+				},
+			}),
+		)
+
+	if err := r.delegate().Adapter.SetupWithManager(ctx, b); err != nil {
+		return err
+	}
+	return b.Complete(r)
+}
+
+func (r *ClaimReconciler) clusterToNetBoxIPClaims(ctx context.Context, a client.Object) []reconcile.Request {
+	claims := &ipamv1.IPAddressClaimList{}
+	if err := r.Client.List(ctx, claims, client.MatchingFields{"clusterName": a.GetName()}); err != nil {
+		return nil
+	}
+	var requests []reconcile.Request
+	for _, c := range claims.Items {
+		if !isNetBoxPoolRef(c.Spec.PoolRef) {
+			continue
+		}
+		requests = append(requests, reconcile.Request{
+			NamespacedName: types.NamespacedName{
+				Name:      c.Name,
+				Namespace: c.Namespace,
+			},
+		})
+	}
+	return requests
+}
+
+func indexClaimClusterName(object client.Object) []string {
+	claim, ok := object.(*ipamv1.IPAddressClaim)
+	if !ok {
+		return nil
+	}
+	if claim.Spec.ClusterName != "" {
+		return []string{claim.Spec.ClusterName}
+	}
+	if claim.Labels[clusterv1.ClusterNameLabel] != "" {
+		return []string{claim.Labels[clusterv1.ClusterNameLabel]}
+	}
+	return nil
 }
 
 // NetBoxProviderAdapter plugs NetBox-backed pools into ipamutil's generic

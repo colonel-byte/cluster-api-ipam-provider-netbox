@@ -30,7 +30,11 @@ import (
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
+	ipamv1 "sigs.k8s.io/cluster-api/api/ipam/v1beta2"
+	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	v1alpha1 "github.com/colonel-byte/cluster-api-ipam-provider-netbox/api/v1alpha1"
@@ -221,4 +225,38 @@ func TestFetchAuthorityClusterScopedNeedsNamespace(t *testing.T) {
 	_, _, err := fetchAuthority(context.Background(), stubGetClient{}, &v1alpha1.AuthorityReference{Name: "ca"}, "")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "tls.authority.namespace is required")
+}
+
+type stubClaimGetClient struct {
+	client.Client
+	claim *ipamv1.IPAddressClaim
+}
+
+func (s stubClaimGetClient) Get(_ context.Context, key client.ObjectKey, obj client.Object, _ ...client.GetOption) error {
+	c, ok := obj.(*ipamv1.IPAddressClaim)
+	if !ok || s.claim == nil || key.Namespace != s.claim.Namespace || key.Name != s.claim.Name {
+		return apierrors.NewNotFound(schema.GroupResource{Group: "ipam.cluster.x-k8s.io", Resource: "ipaddressclaims"}, key.Name)
+	}
+	s.claim.DeepCopyInto(c)
+	return nil
+}
+
+func TestClaimReconcilerIgnoresNonNetBoxPool(t *testing.T) {
+	claim := &ipamv1.IPAddressClaim{
+		ObjectMeta: metav1.ObjectMeta{Name: "other-claim", Namespace: "default"},
+		Spec: ipamv1.IPAddressClaimSpec{
+			PoolRef: ipamv1.IPPoolReference{
+				APIGroup: "ipam.cluster.x-k8s.io",
+				Kind:     "InClusterIPPool",
+				Name:     "some-pool",
+			},
+		},
+	}
+	r := &ClaimReconciler{Client: stubClaimGetClient{claim: claim}}
+
+	res, err := r.Reconcile(context.Background(), ctrl.Request{
+		NamespacedName: types.NamespacedName{Name: "other-claim", Namespace: "default"},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, ctrl.Result{}, res)
 }

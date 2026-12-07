@@ -335,6 +335,18 @@ func (c *HTTPClient) FindIPByClaimUID(ctx context.Context, uid string) (*IPAddre
 	if err != nil {
 		return nil, err
 	}
+	if len(matches) > 0 {
+		if _, ok := matches[0].CustomFields[c.cfg.ClaimUIDField]; !ok {
+			return nil, fmt.Errorf("custom field %q is not configured on ipam.ipaddress in NetBox (returned %d unfiltered ips)", c.cfg.ClaimUIDField, len(matches))
+		}
+		var exact []IPAddress
+		for _, m := range matches {
+			if v, ok := m.CustomFields[c.cfg.ClaimUIDField].(string); ok && v == uid {
+				exact = append(exact, m)
+			}
+		}
+		matches = exact
+	}
 	switch len(matches) {
 	case 0:
 		return nil, fmt.Errorf("ip with claim uid %q: %w", uid, ErrNotFound)

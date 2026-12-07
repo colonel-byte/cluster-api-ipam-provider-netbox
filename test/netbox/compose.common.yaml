@@ -36,7 +36,9 @@ services:
       timeout: 5s
       retries: 10
       # First boot runs database migrations, which dominate startup time.
-      start_period: 180s
+      # 180s was enough locally but newer versions intermittently exceed it
+      # on CI runners (v4.7 took >270s), so give migrations a wider grace.
+      start_period: 360s
 
   # One-shot that seeds the deterministic superuser token on images whose entrypoint
   # ignores SUPERUSER_API_KEY. Only version files that need it wire it in (with the
@@ -59,6 +61,26 @@ services:
                 key="testtesttest",
             )
             print("seeded deterministic v2 token")
+
+  # One-shot that reserves ten IPs under TEST-NET-3 (203.0.113.0/24) on first
+  # boot, so every stack looks like a brownfield NetBox already holding
+  # unrelated addresses - the condition under which an ignored cf_* filter
+  # returns someone else's IPs. Idempotent; every version file wires it in
+  # (with the version's image and a depends_on netbox).
+  ip-seed:
+    environment: *netbox-environment
+    restart: "no"
+    entrypoint: ["/opt/netbox/venv/bin/python", "/opt/netbox/netbox/manage.py", "shell", "-c"]
+    command:
+      - |
+        from ipam.models import IPAddress
+        created = 0
+        for i in range(1, 11):
+            addr = f"203.0.113.{i}/24"
+            if not IPAddress.objects.filter(address=addr).exists():
+                IPAddress.objects.create(address=addr, status="reserved")
+                created += 1
+        print(f"seeded {created} reserved ips")
 
   # TLS termination in front of netbox with a self-signed (internal CA) cert,
   # for exercising the client's custom-CA path. The CA to trust is written to

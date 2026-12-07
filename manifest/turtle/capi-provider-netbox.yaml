@@ -16,7 +16,7 @@ apiVersion: turtles-capi.cattle.io/v1alpha1
 kind: CAPIProvider
 metadata:
   name: ipam-netbox
-  namespace: cluster-api-ipam-provider-netbox-system
+  namespace: caipn-system
 spec:
   name: netbox
   type: ipam

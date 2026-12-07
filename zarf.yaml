@@ -22,7 +22,7 @@ components:
   # nothing, silently.
   - name: ipam-provider
     optional: true
-    description: NetBoxIPPool and GlobalNetBoxIPPool CRDs and the controller, in cluster-api-ipam-provider-netbox-system
+    description: NetBoxIPPool and GlobalNetBoxIPPool CRDs and the controller, in caipn-system
     manifests:
       - name: ipam-components
         serverSideApply: auto

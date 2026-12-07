@@ -10,7 +10,7 @@ spec:
     url: https://netbox.example.com
     credentialsSecretRef:
       name: netbox-api-credentials
-      namespace: cluster-api-ipam-provider-netbox-system
+      namespace: caipn-system
   selector:
     prefix: 10.30.0.0/24
   gateway:

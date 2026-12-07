@@ -7,7 +7,7 @@
 The namespace is not created for you, and the operator installs the provider into the namespace of the object that asked for it. Using the one this repository's manifests already name keeps log commands portable:
 
 ```sh
-kubectl create namespace cluster-api-ipam-provider-netbox-system
+kubectl create namespace caipn-system
 ```
 
 <!-- x-release-please-start-version -->
@@ -16,7 +16,7 @@ apiVersion: turtles-capi.cattle.io/v1alpha1
 kind: CAPIProvider
 metadata:
   name: ipam-netbox
-  namespace: cluster-api-ipam-provider-netbox-system
+  namespace: caipn-system
 spec:
   name: netbox
   type: ipam
@@ -59,10 +59,10 @@ The name and namespace are not free: Turtles merges this object into the `cluste
 
 <!-- x-release-please-start-version -->
 ```sh
-kubectl create configmap v0.1.3 --namespace cluster-api-ipam-provider-netbox-system \
+kubectl create configmap v0.1.3 --namespace caipn-system \
   --from-file=components=ipam-components.yaml \
   --from-file=metadata=metadata.yaml
-kubectl label configmap v0.1.3 --namespace cluster-api-ipam-provider-netbox-system provider-components=ipam-netbox
+kubectl label configmap v0.1.3 --namespace caipn-system provider-components=ipam-netbox
 ```
 <!-- x-release-please-end-version -->
 

@@ -7,7 +7,7 @@ The [Cluster API Operator](https://cluster-api-operator.sigs.k8s.io) is the sig-
 Where Turtles has one `CAPIProvider` kind with a `spec.type`, the operator has a kind per type, in its own API group. The namespace is not created for you, and the operator installs the provider into the namespace of the object that asked for it - using the one this repository's manifests already name keeps log commands portable:
 
 ```sh
-kubectl create namespace cluster-api-ipam-provider-netbox-system
+kubectl create namespace caipn-system
 ```
 
 <!-- x-release-please-start-version -->
@@ -16,7 +16,7 @@ apiVersion: operator.cluster.x-k8s.io/v1alpha2
 kind: IPAMProvider
 metadata:
   name: netbox
-  namespace: cluster-api-ipam-provider-netbox-system
+  namespace: caipn-system
 spec:
   version: v0.1.3
   fetchConfig:

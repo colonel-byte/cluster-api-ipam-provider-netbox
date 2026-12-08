@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-47845222.js";
+            window.path_to_searchindex_js = "searchindex-cc3aac9c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3a209f13.js"></script>
@@ -227,6 +227,7 @@ stringData:
   token: "&lt;netbox-api-token&gt;"
   # ca.crt: optional PEM bundle for a private CA
 ---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/colonel-byte/cluster-api-ipam-provider-netbox/main/schema/netboxippools.netbox.ipam.colonel-byte.dev_v1alpha1.json
 apiVersion: netbox.ipam.colonel-byte.dev/v1alpha1
 kind: NetBoxIPPool
 metadata:
@@ -245,6 +246,11 @@ spec:
     tags:
       - cluster-api
     releaseAction: delete # or "deprecate" to keep released IPs in NetBox
+    # Optional Go template for dns_name on claims without the
+    # ipam.netbox.io/dns-name annotation. .Hostname is the claim's first
+    # owner reference name (the machine/VM), falling back to the claim name;
+    # .ClaimName and .ClaimNamespace are also available.
+    dnsNameTemplate: "{{ .Hostname }}.cluster.example.com"
 ---
 apiVersion: ipam.cluster.x-k8s.io/v1beta2
 kind: IPAddressClaim
@@ -256,6 +262,7 @@ spec:
     kind: NetBoxIPPool
     name: workload-pool
 </code></pre>
+<p>Each pool CRD’s validation schema is also extracted as plain JSON Schema under <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/tree/main/schema"><code>schema/</code></a>, which is what the <code># yaml-language-server: $schema=...</code> comment above points at - keep it on the pool document to get completion and validation in an editor running the YAML language server.</p>
 <p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>. A namespaced <code>NetBoxIPPool</code> may only reference Secrets and ConfigMaps in its own namespace.</p>
 <p>A private CA can also live outside the credentials Secret: <code>spec.netbox.tls.authority</code> references a Secret or ConfigMap holding the PEM bundle under the key <code>ca.crt</code>, and takes precedence over a <code>ca.crt</code> key in the credentials Secret. Like <code>credentialsSecretRef</code>, the reference on a <code>GlobalNetBoxIPPool</code> must name an explicit <code>namespace</code>.</p>
 <pre><code class="language-yaml">spec:
@@ -276,7 +283,7 @@ spec:
 <tr><th>Annotation</th><th>Effect on the NetBox IP</th></tr>
 </thead>
 <tbody>
-<tr><td><code>ipam.netbox.io/dns-name</code></td><td>Sets <code>dns_name</code></td></tr>
+<tr><td><code>ipam.netbox.io/dns-name</code></td><td>Sets <code>dns_name</code>, overriding the pool’s <code>allocation.dnsNameTemplate</code></td></tr>
 <tr><td><code>ipam.netbox.io/description</code></td><td>Overrides the default <code>cluster-api claim &lt;ns&gt;/&lt;name&gt;</code> description</td></tr>
 <tr><td><code>ipam.netbox.io/status</code></td><td>Overrides the pool’s allocation status; <code>active</code> or <code>reserved</code></td></tr>
 <tr><td><code>ipam.netbox.io/ip-address</code></td><td>Requests this specific IP (inside the pool’s prefix) instead of next-available; applies at allocation only</td></tr>

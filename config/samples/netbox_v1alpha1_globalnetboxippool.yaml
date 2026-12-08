@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/colonel-byte/cluster-api-ipam-provider-netbox/main/schema/globalnetboxippools.netbox.ipam.colonel-byte.dev_v1alpha1.json
 apiVersion: netbox.ipam.colonel-byte.dev/v1alpha1
 kind: GlobalNetBoxIPPool
 metadata:

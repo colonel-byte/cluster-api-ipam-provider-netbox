@@ -1,0 +1,310 @@
+{
+  "description": "NetBoxIPPool is a namespaced pool backed by a NetBox Prefix.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "spec defines the desired state of NetBoxIPPool",
+      "properties": {
+        "allocation": {
+          "description": "allocation sets defaults and metadata for allocated IPs.",
+          "properties": {
+            "claimIDCustomField": {
+              "default": "capi_claim_uid",
+              "description": "claimIDCustomField is the NetBox custom field (pre-created by an\nadmin) that stores the IPAddressClaim UID for idempotency.",
+              "type": "string"
+            },
+            "dnsNameTemplate": {
+              "description": "dnsNameTemplate is a Go text/template rendered into the NetBox\ndns_name when the claim has no ipam.netbox.io/dns-name annotation.\nAvailable fields: .Hostname (first owner reference name, falling\nback to the claim name), .ClaimName, .ClaimNamespace.",
+              "type": "string"
+            },
+            "releaseAction": {
+              "default": "delete",
+              "description": "releaseAction says what happens in NetBox when a claim is deleted:\ndelete the IP, or mark it deprecated.",
+              "enum": [
+                "delete",
+                "deprecate"
+              ],
+              "type": "string"
+            },
+            "status": {
+              "default": "active",
+              "description": "status is the NetBox status given to allocated IPs.",
+              "enum": [
+                "active",
+                "reserved"
+              ],
+              "type": "string"
+            },
+            "tags": {
+              "description": "tags are static NetBox tag names applied to allocated IPs.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "gateway": {
+          "description": "gateway resolves the gateway address handed to claims.",
+          "properties": {
+            "address": {
+              "description": "address is an explicit gateway IP.",
+              "type": "string"
+            },
+            "fromCustomField": {
+              "description": "fromCustomField reads the gateway from this custom field on the\nNetBox Prefix.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "netbox": {
+          "description": "netbox says which NetBox instance backs this pool.",
+          "properties": {
+            "authScheme": {
+              "default": "Token",
+              "description": "authScheme selects the Authorization header scheme: \"Token\" for\nclassic NetBox v3/v4 tokens, \"Bearer\" for NetBox v4.5+ v2 tokens.",
+              "enum": [
+                "Token",
+                "Bearer"
+              ],
+              "type": "string"
+            },
+            "credentialsSecretRef": {
+              "description": "credentialsSecretRef names a Secret holding the API token under the\nkey \"token\" and, optionally, a PEM CA bundle under \"ca.crt\".\ntls.authority is the preferred home for the CA bundle.",
+              "properties": {
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "namespace is required for GlobalNetBoxIPPool; a namespaced\nNetBoxIPPool defaults to its own namespace and may only name its\nown namespace.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "timeout": {
+              "description": "timeout bounds each NetBox API request. Defaults to 10s.",
+              "type": "string"
+            },
+            "tls": {
+              "description": "tls configures transport security for the NetBox API.",
+              "properties": {
+                "authority": {
+                  "description": "authority references a ConfigMap or Secret holding a PEM CA bundle\nunder the key \"ca.crt\". It takes precedence over a \"ca.crt\" key in\nthe credentials Secret.",
+                  "properties": {
+                    "kind": {
+                      "default": "Secret",
+                      "description": "kind is the referenced object's kind.",
+                      "enum": [
+                        "Secret",
+                        "ConfigMap"
+                      ],
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "description": "namespace is required for GlobalNetBoxIPPool; a namespaced\nNetBoxIPPool defaults to its own namespace and may only name its\nown namespace.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "insecureSkipVerify": {
+                  "description": "insecureSkipVerify disables TLS certificate verification.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "url": {
+              "description": "url is the NetBox root URL, e.g. \"https://netbox.example.com\".",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "credentialsSecretRef",
+            "url"
+          ],
+          "type": "object"
+        },
+        "selector": {
+          "description": "selector locates the NetBox Prefix to allocate from.",
+          "properties": {
+            "ipRangeID": {
+              "description": "ipRangeID is the NetBox IP Range primary key; the pool then\nallocates from that range instead of a prefix. Mutually exclusive\nwith prefixID and prefix.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "prefix": {
+              "description": "prefix is the CIDR to look up, e.g. \"10.20.0.0/24\".",
+              "type": "string"
+            },
+            "prefixID": {
+              "description": "prefixID is the NetBox Prefix primary key.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "site": {
+              "description": "site is a NetBox site slug filter.",
+              "type": "string"
+            },
+            "tags": {
+              "description": "tags are NetBox tag slugs the prefix must carry.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "tenant": {
+              "description": "tenant is a NetBox tenant slug filter.",
+              "type": "string"
+            },
+            "vrf": {
+              "description": "vrf is a NetBox VRF name disambiguating overlapping CIDRs.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "netbox",
+        "selector"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "description": "status defines the observed state of NetBoxIPPool",
+      "properties": {
+        "capacity": {
+          "description": "capacity is the pool utilization as last read from NetBox.",
+          "properties": {
+            "available": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "total": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "used": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "available",
+            "total",
+            "used"
+          ],
+          "type": "object"
+        },
+        "cidr": {
+          "description": "cidr is the resolved prefix's CIDR; for an IP Range pool it is the\nsubnet the range's addresses carry.",
+          "type": "string"
+        },
+        "conditions": {
+          "description": "conditions report pool health: Ready, NetBoxReachable, PoolResolved.",
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "gateway": {
+          "description": "gateway is the resolved gateway address.",
+          "type": "string"
+        },
+        "resolvedIPRangeID": {
+          "description": "resolvedIPRangeID is the NetBox IP Range the selector resolved to.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "resolvedPrefixID": {
+          "description": "resolvedPrefixID is the NetBox Prefix the selector resolved to.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "spec"
+  ],
+  "type": "object"
+}

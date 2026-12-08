@@ -65,6 +65,7 @@ stringData:
   token: "<netbox-api-token>"
   # ca.crt: optional PEM bundle for a private CA
 ---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/colonel-byte/cluster-api-ipam-provider-netbox/main/schema/netboxippools.netbox.ipam.colonel-byte.dev_v1alpha1.json
 apiVersion: netbox.ipam.colonel-byte.dev/v1alpha1
 kind: NetBoxIPPool
 metadata:
@@ -83,6 +84,11 @@ spec:
     tags:
       - cluster-api
     releaseAction: delete # or "deprecate" to keep released IPs in NetBox
+    # Optional Go template for dns_name on claims without the
+    # ipam.netbox.io/dns-name annotation. .Hostname is the claim's first
+    # owner reference name (the machine/VM), falling back to the claim name;
+    # .ClaimName and .ClaimNamespace are also available.
+    dnsNameTemplate: "{{ .Hostname }}.cluster.example.com"
 ---
 apiVersion: ipam.cluster.x-k8s.io/v1beta2
 kind: IPAddressClaim
@@ -94,6 +100,8 @@ spec:
     kind: NetBoxIPPool
     name: workload-pool
 ```
+
+Each pool CRD's validation schema is also extracted as plain JSON Schema under [`schema/`](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/tree/main/schema), which is what the `# yaml-language-server: $schema=...` comment above points at - keep it on the pool document to get completion and validation in an editor running the YAML language server.
 
 The controller reserves the next available IP in the prefix, records the claim's UID in the `capi_claim_uid` custom field, and answers the claim with an `IPAddress` carrying the address, prefix length, and gateway. `GlobalNetBoxIPPool` is the cluster-scoped variant; its `credentialsSecretRef` must name an explicit `namespace`. A namespaced `NetBoxIPPool` may only reference Secrets and ConfigMaps in its own namespace.
 
@@ -117,7 +125,7 @@ Annotations on an `IPAddressClaim` override what is written to its NetBox IP, wi
 
 | Annotation                   | Effect on the NetBox IP                                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `ipam.netbox.io/dns-name`    | Sets `dns_name`                                                                                            |
+| `ipam.netbox.io/dns-name`    | Sets `dns_name`, overriding the pool's `allocation.dnsNameTemplate`                                        |
 | `ipam.netbox.io/description` | Overrides the default `cluster-api claim <ns>/<name>` description                                          |
 | `ipam.netbox.io/status`      | Overrides the pool's allocation status; `active` or `reserved`                                             |
 | `ipam.netbox.io/ip-address`  | Requests this specific IP (inside the pool's prefix) instead of next-available; applies at allocation only |

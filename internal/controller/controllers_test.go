@@ -289,6 +289,8 @@ func TestDesiredIPRequest(t *testing.T) {
 	tests := []struct {
 		name        string
 		annotations map[string]string
+		template    string
+		ownerName   string
 		wantStatus  string
 		wantDNS     string
 		wantDesc    string
@@ -319,13 +321,59 @@ func TestDesiredIPRequest(t *testing.T) {
 			},
 			wantErr: true,
 		},
+		{
+			name:       "template uses owner reference name",
+			template:   "{{ .Hostname }}.cluster.example.com",
+			ownerName:  "node-1",
+			wantStatus: "active",
+			wantDNS:    "node-1.cluster.example.com",
+			wantDesc:   "cluster-api claim default/claim-a",
+		},
+		{
+			name:       "template falls back to claim name",
+			template:   "{{ .Hostname }}.cluster.example.com",
+			wantStatus: "active",
+			wantDNS:    "claim-a.cluster.example.com",
+			wantDesc:   "cluster-api claim default/claim-a",
+		},
+		{
+			name: "annotation wins over template",
+			annotations: map[string]string{
+				dnsNameAnnotation: "node-1.example.com",
+			},
+			template:   "{{ .Hostname }}.cluster.example.com",
+			ownerName:  "node-1",
+			wantStatus: "active",
+			wantDNS:    "node-1.example.com",
+			wantDesc:   "cluster-api claim default/claim-a",
+		},
+		{
+			name:     "unknown template field rejected",
+			template: "{{ .Nope }}.cluster.example.com",
+			wantErr:  true,
+		},
+		{
+			name:     "bad template syntax rejected",
+			template: "{{ .Hostname",
+			wantErr:  true,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			claim := newClaim("claim-a", "pool-a")
 			claim.UID = "uid-1"
 			claim.Annotations = tt.annotations
-			got, err := desiredIPRequest(claim, spec)
+			if tt.ownerName != "" {
+				claim.OwnerReferences = []metav1.OwnerReference{{
+					APIVersion: "vmware.infrastructure.cluster.x-k8s.io/v1beta1",
+					Kind:       "VSphereVM",
+					Name:       tt.ownerName,
+					UID:        "owner-uid-1",
+				}}
+			}
+			caseSpec := spec.DeepCopy()
+			caseSpec.Allocation.DNSNameTemplate = tt.template
+			got, err := desiredIPRequest(claim, caseSpec)
 			if tt.wantErr {
 				require.Error(t, err)
 				return

@@ -14,6 +14,7 @@ All implementation logic belongs in modular Go packages under `magefiles/pkg/`:
 | `magefiles/generate.go`          | Mage entrypoint for the `Generate` namespace (`generate:document`, `:metadata`)   |
 | `magefiles/release.go`           | Mage entrypoint for the `Release` namespace (`release:manifests`, `:zarfPackage`) |
 | `magefiles/core/core.go`         | Bootstrapping main package for `go run ./magefiles/core`                          |
+| `magefiles/pkg/gen/crdschema/`   | The CRD openAPIV3Schema extraction into `schema/` (`generate:schema`)             |
 | `magefiles/pkg/gen/docs/`        | The book's generators - the copied-in pages, and the table of contents            |
 | `magefiles/pkg/gen/metadata/`    | The metadata.yaml releaseSeries backfill behind `generate:metadata`               |
 | `magefiles/pkg/gen/ociartifact/` | The Cluster API Operator artifact packer behind `release:ociArtifact`             |

@@ -154,6 +154,13 @@ type AllocationSpec struct {
 	// +optional
 	ClaimIDCustomField string `json:"claimIDCustomField,omitempty"`
 
+	// dnsNameTemplate is a Go text/template rendered into the NetBox
+	// dns_name when the claim has no ipam.netbox.io/dns-name annotation.
+	// Available fields: .Hostname (first owner reference name, falling
+	// back to the claim name), .ClaimName, .ClaimNamespace.
+	// +optional
+	DNSNameTemplate string `json:"dnsNameTemplate,omitempty"`
+
 	// releaseAction says what happens in NetBox when a claim is deleted:
 	// delete the IP, or mark it deprecated.
 	// +kubebuilder:validation:Enum=delete;deprecate

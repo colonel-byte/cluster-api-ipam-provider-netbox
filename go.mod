@@ -11,7 +11,7 @@ require (
 	k8s.io/apimachinery v0.37.3
 	k8s.io/client-go v0.37.3
 	k8s.io/utils v0.0.0-20261203222508-229abab9d2c4
-	oras.land/oras-go/v2 v2.7.0
+	oras.land/oras-go/v3 v3.0.0-rc.3
 	sigs.k8s.io/cluster-api v1.14.0
 	sigs.k8s.io/cluster-api-ipam-provider-in-cluster v1.1.1
 	sigs.k8s.io/cluster-api/api v1.14.4

@@ -260,8 +260,10 @@ func TestE2EClaimLifecycle(t *testing.T) {
 	p := &v1alpha1.NetBoxIPPool{}
 	require.NoError(t, k8sClient.Get(ctx, client.ObjectKeyFromObject(pool), p))
 	assert.Equal(t, cidr, p.Status.CIDR)
+	// The staged /29 is fresh, so the capacity read from NetBox's
+	// available-ips endpoint is exactly its 6 usable addresses.
 	require.NotNil(t, p.Status.Capacity)
-	assert.Positive(t, p.Status.Capacity.Available)
+	assert.Equal(t, v1alpha1.PoolCapacity{Total: 6, Used: 0, Available: 6}, *p.Status.Capacity)
 
 	// A claim gets an IPAddress with an address inside the staged prefix.
 	claim := newClaim("claim-e2e", pool.Name)
@@ -283,6 +285,14 @@ func TestE2EClaimLifecycle(t *testing.T) {
 	require.NoError(t, err, "allocated IP not found in NetBox by claim UID")
 	assert.Equal(t, fmt.Sprintf("%s/%d", addr, prefix.Bits()), nbIP.Address)
 
+	// Capacity read from NetBox reflects the allocation. The pool status only
+	// refreshes every capacityRefreshInterval, so ask the client directly.
+	nbPrefix, err := env.client.ResolvePrefix(ctx, netbox.PrefixSelector{Prefix: cidr})
+	require.NoError(t, err)
+	capacity, err := env.client.PrefixCapacity(ctx, nbPrefix)
+	require.NoError(t, err)
+	assert.Equal(t, &netbox.Capacity{Total: 6, Used: 1, Available: 5}, capacity)
+
 	// Deleting the claim releases the NetBox IP.
 	uid := string(claim.UID)
 	require.NoError(t, k8sClient.Delete(ctx, claim))
@@ -292,4 +302,9 @@ func TestE2EClaimLifecycle(t *testing.T) {
 	}, 30*time.Second, 250*time.Millisecond, "claim never finished deleting")
 	_, err = env.client.FindIPByClaimUID(ctx, uid)
 	assert.ErrorIs(t, err, netbox.ErrNotFound, "NetBox IP not released")
+
+	// The released address is available again.
+	capacity, err = env.client.PrefixCapacity(ctx, nbPrefix)
+	require.NoError(t, err)
+	assert.Equal(t, &netbox.Capacity{Total: 6, Used: 0, Available: 6}, capacity)
 }

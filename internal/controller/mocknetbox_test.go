@@ -185,6 +185,26 @@ func (m *mockNetBox) handle(w http.ResponseWriter, r *http.Request) {
 		m.ips[ip.ID] = ip
 		writeJSON(201, ip)
 
+	case r.URL.Path == fmt.Sprintf("/api/ipam/prefixes/%d/available-ips/", m.prefixID) && r.Method == http.MethodGet:
+		pfx := netip.MustParsePrefix(m.prefixCIDR)
+		used := map[netip.Addr]bool{}
+		for _, ip := range m.ips {
+			if p, err := netip.ParsePrefix(ip.Address); err == nil {
+				used[p.Addr()] = true
+			}
+		}
+		var avail []any
+		for a := pfx.Addr().Next(); pfx.Contains(a); a = a.Next() {
+			if pfx.Addr().Is4() && pfx.Bits() < 31 && !pfx.Contains(a.Next()) {
+				// skip broadcast
+				break
+			}
+			if !used[a] {
+				avail = append(avail, map[string]any{"address": fmt.Sprintf("%s/%d", a, pfx.Bits())})
+			}
+		}
+		writeJSON(200, avail)
+
 	case r.URL.Path == fmt.Sprintf("/api/ipam/prefixes/%d/available-ips/", m.prefixID) && r.Method == http.MethodPost:
 		var req struct {
 			Status       string           `json:"status"`

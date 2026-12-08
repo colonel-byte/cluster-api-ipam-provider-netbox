@@ -264,7 +264,9 @@ func (c *HTTPClient) vrfIDByName(ctx context.Context, name string) (int64, error
 }
 
 // PrefixCapacity implements Client.PrefixCapacity. Total comes from the
-// CIDR; Used is NetBox's count of IPs under the prefix (and VRF).
+// CIDR; for prefixes up to NetBox's default MAX_PAGE_SIZE (1000), Available
+// is read from the prefix's available-ips endpoint so child prefixes and IP
+// ranges are excluded. Larger prefixes fall back to counting IP objects.
 func (c *HTTPClient) PrefixCapacity(ctx context.Context, p *Prefix) (*Capacity, error) {
 	pfx, err := netip.ParsePrefix(p.Prefix)
 	if err != nil {
@@ -280,6 +282,17 @@ func (c *HTTPClient) PrefixCapacity(ctx context.Context, p *Prefix) (*Capacity, 
 		if pfx.Addr().Is4() && !p.IsPool && pfx.Bits() < 31 {
 			total -= 2 // network and broadcast
 		}
+	}
+	if total <= 1000 {
+		var avail []struct {
+			Address string `json:"address"`
+		}
+		path := fmt.Sprintf("/api/ipam/prefixes/%d/available-ips/", p.ID)
+		if err := c.do(ctx, http.MethodGet, path, url.Values{"limit": {"0"}}, nil, &avail); err != nil {
+			return nil, err
+		}
+		available := int64(len(avail))
+		return &Capacity{Total: total, Used: max(total-available, 0), Available: available}, nil
 	}
 	q := url.Values{"parent": {p.Prefix}, "limit": {"1"}}
 	if p.VRF != nil {

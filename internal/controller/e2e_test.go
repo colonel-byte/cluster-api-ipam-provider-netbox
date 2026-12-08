@@ -301,7 +301,7 @@ func TestE2EClaimLifecycle(t *testing.T) {
 		return apierrors.IsNotFound(err)
 	}, 30*time.Second, 250*time.Millisecond, "claim never finished deleting")
 	_, err = env.client.FindIPByClaimUID(ctx, uid)
-	assert.ErrorIs(t, err, netbox.ErrNotFound, "NetBox IP not released")
+	require.ErrorIs(t, err, netbox.ErrNotFound, "NetBox IP not released")
 
 	// The released address is available again.
 	capacity, err = env.client.PrefixCapacity(ctx, nbPrefix)

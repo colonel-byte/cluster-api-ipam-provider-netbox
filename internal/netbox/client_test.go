@@ -377,10 +377,11 @@ func TestDeleteIPSends204(t *testing.T) {
 
 func TestPrefixCapacity(t *testing.T) {
 	tests := []struct {
-		name string
-		p    Prefix
-		used int
-		want Capacity
+		name      string
+		p         Prefix
+		used      int
+		available int
+		want      Capacity
 	}{
 		{
 			name: "ipv4 /24 reserves network and broadcast",
@@ -388,8 +389,8 @@ func TestPrefixCapacity(t *testing.T) {
 				ID:     1,
 				Prefix: "10.0.0.0/24",
 			},
-			used: 10,
-			want: Capacity{Total: 254, Used: 10, Available: 244},
+			available: 244,
+			want:      Capacity{Total: 254, Used: 10, Available: 244},
 		},
 		{
 			name: "ipv4 /24 pool counts every address",
@@ -398,8 +399,8 @@ func TestPrefixCapacity(t *testing.T) {
 				Prefix: "10.0.0.0/24",
 				IsPool: true,
 			},
-			used: 0,
-			want: Capacity{Total: 256, Used: 0, Available: 256},
+			available: 256,
+			want:      Capacity{Total: 256, Used: 0, Available: 256},
 		},
 		{
 			name: "ipv6 /64 clamps to maxint",
@@ -414,6 +415,16 @@ func TestPrefixCapacity(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if tt.want.Total <= 1000 {
+					assert.Equal(t, fmt.Sprintf("/api/ipam/prefixes/%d/available-ips/", tt.p.ID), r.URL.Path)
+					assert.Equal(t, "0", r.URL.Query().Get("limit"))
+					avail := make([]map[string]string, tt.available)
+					for i := range avail {
+						avail[i] = map[string]string{"address": fmt.Sprintf("10.0.0.%d/24", i)}
+					}
+					writeJSON(t, w, 200, avail)
+					return
+				}
 				assert.Equal(t, "/api/ipam/ip-addresses/", r.URL.Path)
 				assert.Equal(t, tt.p.Prefix, r.URL.Query().Get("parent"))
 				writeJSON(t, w, 200, list[IPAddress]{Count: tt.used})

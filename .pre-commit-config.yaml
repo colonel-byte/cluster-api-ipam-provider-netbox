@@ -88,6 +88,14 @@ repos:
         language: system
         pass_filenames: false
         entry: go run ./magefiles/core generate:document
+      # Re-extracts schema/ whenever the CRD manifests, the extractor, or the output changed,
+      # so a CRD regeneration cannot be committed with a stale schema beside it.
+      - id: crd-schema-generator
+        name: generate-schema
+        language: system
+        pass_filenames: false
+        files: ^(config/crd/bases/.*\.yaml|magefiles/pkg/gen/crdschema/.*|schema/.*\.json)$
+        entry: go run ./magefiles/core generate:schema
       # Runs over the whole tree, but only when a Markdown file changed: it reports a table a
       # commit did not touch as readily as one it did, and it has to run after docs-generator
       # so that a page that generator just rewrote is the one being checked.

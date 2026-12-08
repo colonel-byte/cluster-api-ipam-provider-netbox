@@ -19,7 +19,9 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"strings"
 	"sync"
+	"text/template"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -85,6 +87,12 @@ func desiredIPRequest(claim *ipamv1.IPAddressClaim, spec *v1alpha1.NetBoxPoolSpe
 	description := fmt.Sprintf("cluster-api claim %s/%s", claim.Namespace, claim.Name)
 	if v, ok := claim.Annotations[dnsNameAnnotation]; ok {
 		dnsName = v
+	} else if spec.Allocation.DNSNameTemplate != "" {
+		v, err := renderDNSName(claim, spec.Allocation.DNSNameTemplate)
+		if err != nil {
+			return netbox.AllocateIPRequest{}, err
+		}
+		dnsName = v
 	}
 	if v, ok := claim.Annotations[descriptionAnnotation]; ok {
 		description = v
@@ -102,6 +110,28 @@ func desiredIPRequest(claim *ipamv1.IPAddressClaim, spec *v1alpha1.NetBoxPoolSpe
 		spec.Allocation.Tags,
 		map[string]any{claimUIDField(spec): string(claim.UID)},
 	), nil
+}
+
+// renderDNSName renders a pool's dnsNameTemplate for a claim. Hostname is
+// the first owner reference's name - the machine/VM that generated the
+// claim - falling back to the claim's own name when there is no owner.
+func renderDNSName(claim *ipamv1.IPAddressClaim, tmpl string) (string, error) {
+	hostname := claim.Name
+	if len(claim.OwnerReferences) > 0 {
+		hostname = claim.OwnerReferences[0].Name
+	}
+	t, err := template.New("dnsName").Option("missingkey=error").Parse(tmpl)
+	if err != nil {
+		return "", fmt.Errorf("allocation.dnsNameTemplate: %w", err)
+	}
+	var b strings.Builder
+	err = t.Execute(&b, struct {
+		Hostname, ClaimName, ClaimNamespace string
+	}{hostname, claim.Name, claim.Namespace})
+	if err != nil {
+		return "", fmt.Errorf("allocation.dnsNameTemplate: %w", err)
+	}
+	return b.String(), nil
 }
 
 // poolLocks serializes NetBox allocations per pool, so concurrent claims

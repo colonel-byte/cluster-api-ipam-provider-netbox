@@ -24,6 +24,11 @@ api/**/zz_generated.deepcopy.go linguist-generated
 config/crd/bases/** linguist-generated
 config/rbac/role.yaml linguist-generated
 
+# mage generate:schema
+# Each CRD's openAPIV3Schema extracted from config/crd/bases as plain JSON Schema, one file
+# per served version.
+schema/*.json linguist-generated
+
 # Check a specific file rather than reasoning about the patterns:
 #
 #   git check-attr linguist-generated -- docs/index.md

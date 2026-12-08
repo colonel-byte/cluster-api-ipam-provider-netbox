@@ -83,6 +83,11 @@ spec:
     tags:
       - cluster-api
     releaseAction: delete # or "deprecate" to keep released IPs in NetBox
+    # Optional Go template for dns_name on claims without the
+    # ipam.netbox.io/dns-name annotation. .Hostname is the claim's first
+    # owner reference name (the machine/VM), falling back to the claim name;
+    # .ClaimName and .ClaimNamespace are also available.
+    dnsNameTemplate: "{{ .Hostname }}.cluster.example.com"
 ---
 apiVersion: ipam.cluster.x-k8s.io/v1beta2
 kind: IPAddressClaim
@@ -117,7 +122,7 @@ Annotations on an `IPAddressClaim` override what is written to its NetBox IP, wi
 
 | Annotation                   | Effect on the NetBox IP                                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `ipam.netbox.io/dns-name`    | Sets `dns_name`                                                                                            |
+| `ipam.netbox.io/dns-name`    | Sets `dns_name`, overriding the pool's `allocation.dnsNameTemplate`                                        |
 | `ipam.netbox.io/description` | Overrides the default `cluster-api claim <ns>/<name>` description                                          |
 | `ipam.netbox.io/status`      | Overrides the pool's allocation status; `active` or `reserved`                                             |
 | `ipam.netbox.io/ip-address`  | Requests this specific IP (inside the pool's prefix) instead of next-available; applies at allocation only |

@@ -63,6 +63,7 @@ stringData:
   token: "<netbox-api-token>"
   # ca.crt: optional PEM bundle for a private CA
 ---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/colonel-byte/cluster-api-ipam-provider-netbox/main/schema/netboxippools.netbox.ipam.colonel-byte.dev_v1alpha1.json
 apiVersion: netbox.ipam.colonel-byte.dev/v1alpha1
 kind: NetBoxIPPool
 metadata:
@@ -97,6 +98,8 @@ spec:
     kind: NetBoxIPPool
     name: workload-pool
 ```
+
+Each pool CRD's validation schema is also extracted as plain JSON Schema under [`schema/`](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/tree/main/schema), which is what the `# yaml-language-server: $schema=...` comment above points at - keep it on the pool document to get completion and validation in an editor running the YAML language server.
 
 The controller reserves the next available IP in the prefix, records the claim's UID in the `capi_claim_uid` custom field, and answers the claim with an `IPAddress` carrying the address, prefix length, and gateway. `GlobalNetBoxIPPool` is the cluster-scoped variant; its `credentialsSecretRef` must name an explicit `namespace`. A namespaced `NetBoxIPPool` may only reference Secrets and ConfigMaps in its own namespace.
 

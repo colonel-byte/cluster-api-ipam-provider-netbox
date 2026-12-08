@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.2.1...v0.2.2) (2026-12-08)
+
+
+### Features
+
+* **api:** pool-level dnsNameTemplate and CRD schema extraction ([#77](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/77)) ([8160147](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/816014790a5a70f1c100284e94f5f3cf80005a9a))
+* **netbox:** report prefix capacity from the available-ips endpoint ([#78](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/78)) ([63b19b9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/63b19b92d6a17cd48f8912ad1f8384c2ed4f1ee0))
+
+
+### Miscellaneous
+
+* **deps:** update docker.io/library/postgres:19-alpine docker digest to 5486f5e ([#74](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/74)) ([bc491bf](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/bc491bf9ac8178f75630844465d4180a89b47f44))
+* **deps:** update module github.com/google/gnostic-models to v0.7.2 ([#75](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/75)) ([46e5cc1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/46e5cc1ee8fb1a3ab8e1a2b5e4660550fd303166))
+
 ## [0.2.1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.2.0...v0.2.1) (2026-12-07)
 
 

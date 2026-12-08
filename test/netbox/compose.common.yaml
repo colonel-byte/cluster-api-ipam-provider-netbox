@@ -93,7 +93,7 @@ services:
       - "${NETBOX_TLS_PORT:-8443}:8443"
 
   postgres:
-    image: docker.io/library/postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    image: docker.io/library/postgres:19-alpine@sha256:5486f5ec5895b1865a92723024e364ed90d09f3def5380251a0523df50608baa
     environment:
       POSTGRES_DB: netbox
       POSTGRES_USER: netbox

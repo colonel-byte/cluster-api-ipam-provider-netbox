@@ -17,6 +17,8 @@ package controller
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -53,6 +55,10 @@ import (
 type e2eEnv struct {
 	url, token, scheme string
 	client             *netbox.HTTPClient
+	httpClient         *http.Client
+	// caPEM is the NETBOX_TEST_CA_FILE bundle, handed to the controller
+	// through the credentials Secret's ca.crt key.
+	caPEM []byte
 }
 
 func e2eSetup(t *testing.T) *e2eEnv {
@@ -65,15 +71,30 @@ func e2eSetup(t *testing.T) *e2eEnv {
 		t.Skip("set NETBOX_TEST_URL to run against a real NetBox; see test/netbox/README.md")
 	}
 	env := &e2eEnv{
-		url:    baseURL,
-		token:  os.Getenv("NETBOX_TEST_TOKEN"),
-		scheme: os.Getenv("NETBOX_TEST_AUTH_SCHEME"),
+		url:        baseURL,
+		token:      os.Getenv("NETBOX_TEST_TOKEN"),
+		scheme:     os.Getenv("NETBOX_TEST_AUTH_SCHEME"),
+		httpClient: &http.Client{Timeout: 30 * time.Second},
+	}
+	if caFile := os.Getenv("NETBOX_TEST_CA_FILE"); caFile != "" {
+		pem, err := os.ReadFile(caFile)
+		if err != nil {
+			t.Fatalf("read NETBOX_TEST_CA_FILE: %v", err)
+		}
+		roots := x509.NewCertPool()
+		if !roots.AppendCertsFromPEM(pem) {
+			t.Fatalf("NETBOX_TEST_CA_FILE %s is not parsable PEM", caFile)
+		}
+		env.caPEM = pem
+		env.httpClient.Transport = &http.Transport{
+			TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
+		}
 	}
 	c, err := netbox.New(netbox.Config{
 		BaseURL:    env.url,
 		Token:      env.token,
 		AuthScheme: env.scheme,
-		HTTPClient: &http.Client{Timeout: 30 * time.Second},
+		HTTPClient: env.httpClient,
 	})
 	require.NoError(t, err)
 	env.client = c
@@ -107,7 +128,7 @@ func (e *e2eEnv) do(ctx context.Context, method, path string, body, out any) (er
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	resp, err := e.httpClient.Do(req)
 	if err != nil {
 		return err
 	}
@@ -195,6 +216,9 @@ func TestE2EClaimLifecycle(t *testing.T) {
 			Namespace: testNamespace,
 		},
 		StringData: map[string]string{"token": env.token},
+	}
+	if len(env.caPEM) > 0 {
+		secret.StringData["ca.crt"] = string(env.caPEM)
 	}
 	require.NoError(t, k8sClient.Create(ctx, secret))
 	t.Cleanup(func() {

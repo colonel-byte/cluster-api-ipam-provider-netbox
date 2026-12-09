@@ -8,6 +8,7 @@
 # Guides
 
 - [README](guides/README.md)
+- [clusterctl-move](guides/clusterctl-move.md)
 - [rancher-turtles](guides/rancher-turtles.md)
 - [sig-operator](guides/sig-operator.md)
 

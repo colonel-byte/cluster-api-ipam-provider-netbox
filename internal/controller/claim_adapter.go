@@ -77,11 +77,27 @@ const (
 	ipAddressAnnotation = "ipam.netbox.io/ip-address"
 )
 
+// allocationIDAnnotation, on an IPAddress, holds the value written to the
+// NetBox claim-UID custom field: the claim's UID at first allocation. It is
+// read back instead of the live UID, because `clusterctl move` and
+// backup/restore re-create the claim under a new UID but keep annotations.
+const allocationIDAnnotation = "ipam.netbox.io/allocation-id"
+
+// allocationID returns the NetBox key for a claim: the one recorded on its
+// IPAddress, else the claim's UID. address may be nil.
+func allocationID(claim *ipamv1.IPAddressClaim, address *ipamv1.IPAddress) string {
+	if address != nil && address.Annotations[allocationIDAnnotation] != "" {
+		return address.Annotations[allocationIDAnnotation]
+	}
+	return string(claim.UID)
+}
+
 // desiredIPRequest builds the NetBox desired state for a claim: the pool's
 // allocation defaults overridden by the claim's annotations. It feeds both
 // allocation and drift correction, so changing an annotation on a live claim
-// updates the NetBox IP on the next reconcile.
-func desiredIPRequest(claim *ipamv1.IPAddressClaim, spec *v1alpha1.NetBoxPoolSpec) (netbox.AllocateIPRequest, error) {
+// updates the NetBox IP on the next reconcile. allocID is the claim's
+// allocationID.
+func desiredIPRequest(claim *ipamv1.IPAddressClaim, spec *v1alpha1.NetBoxPoolSpec, allocID string) (netbox.AllocateIPRequest, error) {
 	ipStatus := spec.Allocation.Status
 	dnsName := ""
 	description := fmt.Sprintf("cluster-api claim %s/%s", claim.Namespace, claim.Name)
@@ -108,7 +124,7 @@ func desiredIPRequest(claim *ipamv1.IPAddressClaim, spec *v1alpha1.NetBoxPoolSpe
 		dnsName,
 		description,
 		spec.Allocation.Tags,
-		map[string]any{claimUIDField(spec): string(claim.UID)},
+		map[string]any{claimUIDField(spec): allocID},
 	), nil
 }
 
@@ -348,8 +364,8 @@ func (h *netboxClaimHandler) EnsureAddress(ctx context.Context, address *ipamv1.
 	mu.Lock()
 	defer mu.Unlock()
 
-	uid := string(h.claim.UID)
-	desired, err := desiredIPRequest(h.claim, spec)
+	uid := allocationID(h.claim, address)
+	desired, err := desiredIPRequest(h.claim, spec, uid)
 	if err != nil {
 		return nil, err
 	}
@@ -374,6 +390,10 @@ func (h *netboxClaimHandler) EnsureAddress(ctx context.Context, address *ipamv1.
 	if err != nil {
 		return nil, fmt.Errorf("netbox returned unparsable address %q: %w", ip.Address, err)
 	}
+	if address.Annotations == nil {
+		address.Annotations = map[string]string{}
+	}
+	address.Annotations[allocationIDAnnotation] = uid
 	address.Spec.Address = addr.Addr().String()
 	address.Spec.Prefix = ptr.To(int32(addr.Bits()))
 	address.Spec.Gateway = st.Gateway
@@ -484,7 +504,11 @@ func (h *netboxClaimHandler) ReleaseAddress(ctx context.Context) (*ctrl.Result, 
 	if err != nil {
 		return nil, err
 	}
-	ip, err := nb.FindIPByClaimUID(ctx, string(h.claim.UID))
+	address := &ipamv1.IPAddress{}
+	if err := h.client.Get(ctx, client.ObjectKeyFromObject(h.claim), address); err != nil && !apierrors.IsNotFound(err) {
+		return nil, err
+	}
+	ip, err := nb.FindIPByClaimUID(ctx, allocationID(h.claim, address))
 	if errors.Is(err, netbox.ErrNotFound) {
 		return nil, nil
 	}

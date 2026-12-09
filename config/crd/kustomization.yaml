@@ -6,6 +6,12 @@ resources:
 - bases/netbox.ipam.colonel-byte.dev_globalnetboxippools.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
 
+# Without this label `clusterctl move` leaves the pools behind, and then skips every IPAddress
+# too, because each one names its pool as an owner. See docs/guides/clusterctl-move.md.
+labels:
+- pairs:
+    clusterctl.cluster.x-k8s.io/move: ""
+
 patches:
 # [WEBHOOK] To enable webhook, uncomment all the sections with [WEBHOOK] prefix.
 # patches here are for enabling the conversion webhook for each CRD

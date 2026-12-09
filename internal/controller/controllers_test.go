@@ -25,6 +25,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/utils/ptr"
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	ipamv1 "sigs.k8s.io/cluster-api/api/ipam/v1beta2"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -373,7 +374,7 @@ func TestDesiredIPRequest(t *testing.T) {
 			}
 			caseSpec := spec.DeepCopy()
 			caseSpec.Allocation.DNSNameTemplate = tt.template
-			got, err := desiredIPRequest(claim, caseSpec)
+			got, err := desiredIPRequest(claim, caseSpec, string(claim.UID))
 			if tt.wantErr {
 				require.Error(t, err)
 				return
@@ -739,4 +740,88 @@ func TestClaimNonNetBoxPoolIgnored(t *testing.T) {
 	require.Eventually(t, func() bool {
 		return apierrors.IsNotFound(k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), &ipamv1.IPAddressClaim{}))
 	}, 5*time.Second, 100*time.Millisecond, "claim stuck on a finalizer")
+}
+
+// TestClaimSurvivesNewUID covers what `clusterctl move` leaves in the target
+// cluster: a claim re-created under a new UID next to an IPAddress that kept
+// its allocation-id annotation. The claim must keep its NetBox IP and release
+// it on delete.
+func TestClaimSurvivesNewUID(t *testing.T) {
+	if testing.Short() {
+		t.Skip("envtest suite")
+	}
+	ctx := context.Background()
+	mock := newPoolFixture(t, "pool-move", "")
+
+	// What the source cluster's controller left in NetBox.
+	const sourceUID = "uid-from-source-cluster"
+	mock.mu.Lock()
+	mock.ips[1] = &mockIP{
+		ID:           1,
+		Address:      "10.20.0.9/24",
+		Status:       map[string]any{"value": "active"},
+		Description:  "cluster-api claim default/claim-move",
+		Tags:         []map[string]any{{"name": "cluster-api"}},
+		CustomFields: map[string]any{"capi_claim_uid": sourceUID},
+	}
+	mock.mu.Unlock()
+
+	// clusterctl creates owners first, so the claim lands before its
+	// IPAddress; pausing the pool stands in for the paused Cluster.
+	// A patch, not an update: the pool reconciler writes status concurrently.
+	pool := &v1alpha1.NetBoxIPPool{}
+	require.NoError(t, k8sClient.Get(ctx, types.NamespacedName{Namespace: testNamespace, Name: "pool-move"}, pool))
+	unpaused := client.MergeFrom(pool.DeepCopy())
+	pool.Annotations = map[string]string{clusterv1.PausedAnnotation: "true"}
+	require.NoError(t, k8sClient.Patch(ctx, pool, unpaused))
+
+	claim := newClaim("claim-move", "pool-move")
+	require.NoError(t, k8sClient.Create(ctx, claim))
+	moved := &ipamv1.IPAddress{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:        claim.Name,
+			Namespace:   testNamespace,
+			Annotations: map[string]string{allocationIDAnnotation: sourceUID},
+		},
+		Spec: ipamv1.IPAddressSpec{
+			ClaimRef: ipamv1.IPAddressClaimReference{Name: claim.Name},
+			PoolRef:  claim.Spec.PoolRef,
+			Address:  "10.20.0.9",
+			Prefix:   ptr.To(int32(24)),
+			Gateway:  "10.20.0.1",
+		},
+	}
+	require.NoError(t, k8sClient.Create(ctx, moved))
+
+	paused := client.MergeFrom(pool.DeepCopy())
+	pool.Annotations = nil
+	require.NoError(t, k8sClient.Patch(ctx, pool, paused))
+	// Poke the claim: nothing re-enqueues it when a pool is unpaused.
+	require.Eventually(t, func() bool {
+		c := &ipamv1.IPAddressClaim{}
+		if err := k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), c); err != nil {
+			return false
+		}
+		c.Annotations = map[string]string{"test/poke": "moved"}
+		return k8sClient.Update(ctx, c) == nil
+	}, 5*time.Second, 100*time.Millisecond)
+
+	require.Eventually(t, func() bool {
+		c := &ipamv1.IPAddressClaim{}
+		if err := k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), c); err != nil {
+			return false
+		}
+		return c.Status.AddressRef.Name == claim.Name
+	}, 10*time.Second, 100*time.Millisecond, "moved claim never reconciled")
+	assert.Zero(t, mock.allocationCalls(), "moved claim allocated a second IP")
+	got := &ipamv1.IPAddress{}
+	require.NoError(t, k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), got))
+	assert.Equal(t, "10.20.0.9", got.Spec.Address)
+
+	require.NoError(t, k8sClient.Delete(ctx, claim))
+	require.Eventually(t, func() bool {
+		err := k8sClient.Get(ctx, client.ObjectKeyFromObject(claim), &ipamv1.IPAddressClaim{})
+		return apierrors.IsNotFound(err)
+	}, 10*time.Second, 100*time.Millisecond, "claim never finished deleting")
+	assert.Nil(t, mock.findByUID(sourceUID), "NetBox IP not released after the move")
 }

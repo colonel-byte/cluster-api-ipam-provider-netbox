@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f02b1758.js";
+            window.path_to_searchindex_js = "searchindex-d9775324.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3a209f13.js"></script>
+        <script src="toc-6bd66f24.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -261,7 +261,7 @@ spec:
     name: workload-pool
 </code></pre>
 <p>Each pool CRD’s validation schema is also extracted as plain JSON Schema under <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/tree/main/schema"><code>schema/</code></a>, which is what the <code># yaml-language-server: $schema=...</code> comment above points at - keep it on the pool document to get completion and validation in an editor running the YAML language server.</p>
-<p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>. A namespaced <code>NetBoxIPPool</code> may only reference Secrets and ConfigMaps in its own namespace.</p>
+<p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. That value is also kept on the <code>IPAddress</code>, in the <code>ipam.netbox.io/allocation-id</code> annotation, so a claim re-created under a new UID - by <code>clusterctl move</code> or a restore from backup - keeps its NetBox IP; see <a href="#moving-a-management-cluster-with-clusterctl-move">the clusterctl move guide</a> for what a move needs staged. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>. A namespaced <code>NetBoxIPPool</code> may only reference Secrets and ConfigMaps in its own namespace.</p>
 <p>A private CA can also live outside the credentials Secret: <code>spec.netbox.tls.authority</code> references a Secret or ConfigMap holding the PEM bundle under the key <code>ca.crt</code>, and takes precedence over a <code>ca.crt</code> key in the credentials Secret. Like <code>credentialsSecretRef</code>, the reference on a <code>GlobalNetBoxIPPool</code> must name an explicit <code>namespace</code>.</p>
 <pre><code class="language-yaml">spec:
   netbox:
@@ -351,6 +351,58 @@ go run ./magefiles/core dev:verifyVendor    # go mod verify, then a GOPROXY=off 
 <p>Where a page pins this project’s own version - an image tag, a release archive’s filename - it needs release-please annotations <em>and</em> an entry in the release-please config, or it goes stale on the next release. <a href="AGENTS.html"><code>docs/AGENTS.md</code></a> has the exact form, including why the per-line marker is the wrong one to use inside a fenced block.</p>
 <h2 id="what-does-not-belong-here"><a class="header" href="#what-does-not-belong-here">What does not belong here</a></h2>
 <p>Anything a contributor needs and an operator does not: build flags, test harness setup, release mechanics. That is <a href="dev/README.html"><code>docs/dev/</code></a>. Decisions and their tradeoffs are <a href="agent/README.html"><code>docs/agent/</code></a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="moving-a-management-cluster-with-clusterctl-move"><a class="header" href="#moving-a-management-cluster-with-clusterctl-move">Moving a management cluster with <code>clusterctl move</code></a></h1>
+<p><code>clusterctl move</code> re-creates the Cluster API objects of a namespace in a target management cluster and deletes them from the source. This guide covers what this provider needs for its pools, claims, and addresses to arrive intact and still be tied to their NetBox IPs. The NetBox side needs nothing: the move never calls NetBox, and no IP is released or re-allocated by it.</p>
+<h2 id="what-moves-and-what-does-not"><a class="header" href="#what-moves-and-what-does-not">What moves, and what does not</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Object</th><th>Moved</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IPAddressClaim</code>, <code>IPAddress</code></td><td>Yes</td><td>They are owned, through the machine that made the claim, by the <code>Cluster</code> being moved</td></tr>
+<tr><td><code>NetBoxIPPool</code></td><td>Yes</td><td>Its CRD carries the <code>clusterctl.cluster.x-k8s.io/move</code> label</td></tr>
+<tr><td><code>GlobalNetBoxIPPool</code></td><td>Copy</td><td>Cluster-scoped: created in the target if absent, skipped if present, never deleted at source</td></tr>
+<tr><td>The credentials Secret, a <code>tls.authority</code> object</td><td>No</td><td>Nothing owns them. Stage them yourself - see below</td></tr>
+</tbody>
+</table>
+</div>
+<p>A claim with no owner reference chain up to a <code>Cluster</code> - one created by hand rather than by an infrastructure provider - is not part of any cluster and is not moved.</p>
+<h2 id="before-the-move"><a class="header" href="#before-the-move">Before the move</a></h2>
+<h3 id="1-run-a-release-with-move-support-in-both-clusters"><a class="header" href="#1-run-a-release-with-move-support-in-both-clusters">1. Run a release with move support in both clusters</a></h3>
+<p>The controller ties a claim to its NetBox IP through the <code>capi_claim_uid</code> custom field. A move re-creates the claim under a new UID, so the value written to NetBox is also recorded on the <code>IPAddress</code>, in the <code>ipam.netbox.io/allocation-id</code> annotation, and read back from there. Annotations survive a move; UIDs do not.</p>
+<p>The source cluster’s controller adds the annotation to existing addresses the first time it reconciles their claims, which happens on its own when the upgraded controller starts. Check that none is missing before moving:</p>
+<pre><code class="language-sh">kubectl get ipaddresses.ipam.cluster.x-k8s.io -A \
+  -o custom-columns='NAMESPACE:.metadata.namespace,NAME:.metadata.name,POOL:.spec.poolRef.kind,ALLOCATION:.metadata.annotations.ipam\.netbox\.io/allocation-id'
+</code></pre>
+<p>Every row whose pool kind is <code>NetBoxIPPool</code> or <code>GlobalNetBoxIPPool</code> must show a value. An address moved without one fails in the target with <code>already exists in NetBox without this claim's uid</code>, and its NetBox IP is not released when the claim is later deleted.</p>
+<p>Do not edit or copy the annotation by hand. It is the key the controller releases by: two addresses carrying the same value share one NetBox IP, and deleting either claim releases it.</p>
+<h3 id="2-check-clusterctl-can-see-the-pool-crds"><a class="header" href="#2-check-clusterctl-can-see-the-pool-crds">2. Check clusterctl can see the pool CRDs</a></h3>
+<p><code>clusterctl move</code> only looks at CRDs labeled <code>clusterctl.cluster.x-k8s.io</code>. <code>clusterctl init</code> adds that label; an install that applied the component manifest some other way may not have it. Both pool CRDs should be listed here, in the source cluster:</p>
+<pre><code class="language-sh">kubectl get crd -l clusterctl.cluster.x-k8s.io | grep netbox.ipam.colonel-byte.dev
+</code></pre>
+<p>If they are not, label them:</p>
+<pre><code class="language-sh">kubectl label crd \
+  netboxippools.netbox.ipam.colonel-byte.dev \
+  globalnetboxippools.netbox.ipam.colonel-byte.dev \
+  clusterctl.cluster.x-k8s.io=
+</code></pre>
+<p>Without it the pools stay behind, and so does every <code>IPAddress</code>, because each one names its pool as an owner and clusterctl does not move an object ahead of its owners.</p>
+<h3 id="3-stage-the-secrets-and-ca-bundles-in-the-target"><a class="header" href="#3-stage-the-secrets-and-ca-bundles-in-the-target">3. Stage the Secrets and CA bundles in the target</a></h3>
+<p>A pool is not Ready until it can read its <code>credentialsSecretRef</code> Secret and, where set, its <code>tls.authority</code> Secret or ConfigMap. Pick one of two ways to get them there.</p>
+<p><strong>Create them in the target ahead of time</strong>, the same way they were created in the source. This is the only option for a <code>GlobalNetBoxIPPool</code>, whose references name a namespace that is usually not the one being moved.</p>
+<p><strong>Or let clusterctl carry them</strong>, for objects in the namespace being moved, by labeling each one in the source:</p>
+<pre><code class="language-sh">kubectl label secret netbox-api-credentials -n &lt;namespace&gt; clusterctl.cluster.x-k8s.io/move=
+kubectl label configmap private-ca -n &lt;namespace&gt; clusterctl.cluster.x-k8s.io/move=
+</code></pre>
+<p>A labeled object is moved like everything else, which means it is deleted from the source once it exists in the target.</p>
+<h2 id="after-the-move"><a class="header" href="#after-the-move">After the move</a></h2>
+<p>Pool status is not moved; the target’s controller resolves each pool again and sets it Ready. Claims are reconciled once clusterctl unpauses the <code>Cluster</code>, and each one finds its existing NetBox IP - nothing is allocated. To confirm, the claims should all show an address reference again:</p>
+<pre><code class="language-sh">kubectl get ipaddressclaims.ipam.cluster.x-k8s.io -n &lt;namespace&gt; \
+  -o custom-columns='NAME:.metadata.name,ADDRESS:.status.addressRef.name'
+</code></pre>
+<p>A pool stuck not-Ready with reason <code>CredentialsError</code> is step 3: the Secret or CA bundle is missing from the target.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="installing-the-provider-with-rancher-turtles"><a class="header" href="#installing-the-provider-with-rancher-turtles">Installing the provider with Rancher Turtles</a></h1>
 <p><a href="https://turtles.docs.rancher.com">Rancher Turtles</a> installs Cluster API providers through the Cluster API Operator rather than through <code>clusterctl</code>, so on a Turtles management cluster the install path is one <code>CAPIProvider</code> object. Everything else about the provider - the CRDs, the controller, the flags - is the same install; this guide mirrors cluster-api-addon-provider-zarf’s Turtles guide, adapted to an IPAM provider.</p>

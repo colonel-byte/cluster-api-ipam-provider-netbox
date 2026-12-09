@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f02b1758.js";
+            window.path_to_searchindex_js = "searchindex-d9775324.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3a209f13.js"></script>
+        <script src="toc-6bd66f24.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -263,7 +263,7 @@ spec:
     name: workload-pool
 </code></pre>
 <p>Each pool CRD’s validation schema is also extracted as plain JSON Schema under <a href="https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/tree/main/schema"><code>schema/</code></a>, which is what the <code># yaml-language-server: $schema=...</code> comment above points at - keep it on the pool document to get completion and validation in an editor running the YAML language server.</p>
-<p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>. A namespaced <code>NetBoxIPPool</code> may only reference Secrets and ConfigMaps in its own namespace.</p>
+<p>The controller reserves the next available IP in the prefix, records the claim’s UID in the <code>capi_claim_uid</code> custom field, and answers the claim with an <code>IPAddress</code> carrying the address, prefix length, and gateway. That value is also kept on the <code>IPAddress</code>, in the <code>ipam.netbox.io/allocation-id</code> annotation, so a claim re-created under a new UID - by <code>clusterctl move</code> or a restore from backup - keeps its NetBox IP; see <a href="guides/clusterctl-move.html">the clusterctl move guide</a> for what a move needs staged. <code>GlobalNetBoxIPPool</code> is the cluster-scoped variant; its <code>credentialsSecretRef</code> must name an explicit <code>namespace</code>. A namespaced <code>NetBoxIPPool</code> may only reference Secrets and ConfigMaps in its own namespace.</p>
 <p>A private CA can also live outside the credentials Secret: <code>spec.netbox.tls.authority</code> references a Secret or ConfigMap holding the PEM bundle under the key <code>ca.crt</code>, and takes precedence over a <code>ca.crt</code> key in the credentials Secret. Like <code>credentialsSecretRef</code>, the reference on a <code>GlobalNetBoxIPPool</code> must name an explicit <code>namespace</code>.</p>
 <pre><code class="language-yaml">spec:
   netbox:

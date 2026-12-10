@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d9775324.js";
+            window.path_to_searchindex_js = "../searchindex-ed543d0f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6bd66f24.js"></script>
@@ -195,7 +195,7 @@ metadata:
   name: netbox
   namespace: caipn-system
 spec:
-  version: v0.2.2
+  version: v0.3.0
   fetchConfig:
     url: https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/releases
 </code></pre>
@@ -225,7 +225,7 @@ spec:
 <h3 id="or-let-the-zarf-package-carry-it"><a class="header" href="#or-let-the-zarf-package-carry-it">Or let the Zarf package carry it</a></h3>
 <p>The ConfigMap and the object above are pre-rendered into the air-gapped Zarf package as its <code>sig-operator-artifacts</code> component - the operator-flavoured twin of <code>rancher-turtle-artifacts</code>, carrying the same ConfigMap with an <code>IPAMProvider</code> object in place of the <code>CAPIProvider</code> wrapper:</p>
 <!-- x-release-please-start-version -->
-<pre><code class="language-sh">zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.2.2.tar.zst \
+<pre><code class="language-sh">zarf package deploy zarf-package-cluster-api-ipam-provider-netbox-amd64-0.3.0.tar.zst \
   --components sig-operator-artifacts
 </code></pre>
 <!-- x-release-please-end-version -->

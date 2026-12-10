@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.3.0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.2.2...v0.3.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **controller:** keep NetBox allocations across clusterctl move ([#86](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/86))
+
+### Features
+
+* **controller:** keep NetBox allocations across clusterctl move ([#86](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/86)) ([ceef81f](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ceef81f8fdec052dfcc3ca433cae7ee7ea29b4f1))
+
+
+### Miscellaneous
+
+* **deps:** update all-actions ([#88](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/88)) ([c241bbc](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/c241bbc102e01d1a08d130222cda04b705846c33))
+* **deps:** update docker.io/library/postgres:19-alpine docker digest to 5ff0267 ([#93](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/93)) ([03b03f0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/03b03f0cd7b7dfbbf61b05aec17b83c2886e14b9))
+* **deps:** update docker.io/netboxcommunity/netbox docker tag to v4.7.7 ([#89](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/89)) ([86cfbca](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/86cfbca1dae8acd2dbeb96104c423646173b316b))
+* **deps:** update docker.io/valkey/valkey:9-alpine docker digest to ae04a50 ([#84](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/84)) ([59d86e7](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/59d86e70c7f27a5ec8a95dee239b182d6ed74dae))
+* **deps:** update golang ([#81](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/81)) ([c3bf35e](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/c3bf35e6d3bb256941617b8398d10d0c1939159e))
+* **deps:** update golang ([#91](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/91)) ([e4496f9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/e4496f932f9f5af807c1ea50c6a62141108f3e9b))
+* **deps:** update google to ec42e8b ([#79](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/79)) ([a2dd291](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/a2dd291f1b074412c2dc244a8b34159ea3fbef1b))
+* **deps:** update googleapis/release-please-action action to v5.0.1 ([#80](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/80)) ([75ddab6](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/75ddab6b70a309eaf8ac63d52ffc97f2ff2d9a02))
+* **deps:** update module github.com/google/gnostic-models to v0.7.3 ([#90](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/90)) ([833fe59](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/833fe59a23e57a777e50877c6e12a49efb01ec2c))
+* **deps:** update module github.com/onsi/gomega to v1.45.0 ([#82](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/82)) ([fe41ca9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/fe41ca9cd050b2de4cd5f36fa16c466e3cad909d))
+* **deps:** update module go.opentelemetry.io/proto/otlp to v1.12.0 ([#92](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/92)) ([1ec4c58](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/1ec4c58b5c9bb1e9ac07fa73ebef0b674bc2cc54))
+* **deps:** update module google.golang.org/grpc to v1.85.1 ([#85](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/85)) ([793e7e9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/793e7e9dea9ce197cb186d6bb8f09134fb041942))
+
 ## [0.2.2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.2.1...v0.2.2) (2026-12-08)
 
 

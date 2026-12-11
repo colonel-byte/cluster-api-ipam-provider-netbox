@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.0...v0.3.1) (2026-12-11)
+
+
+### Miscellaneous
+
+* **deps:** update docker.io/netboxcommunity/netbox:v4.7.7 docker digest to 7d19f1a ([#94](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/94)) ([2e9e5ca](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/2e9e5ca0a877c303c4729ad6b634725427520f60))
+* **deps:** update module cel.dev/expr to v0.27.0 ([#95](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/95)) ([3f6c479](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/3f6c479c20213321263f14cb1617dfc34757ae46))
+* **deps:** update module google.golang.org/grpc to v1.86.0 ([#96](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/96)) ([50065f2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/50065f25494cfe92d5be66ba329fb03477b17a77))
+
 ## [0.3.0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.2.2...v0.3.0) (2026-12-10)
 
 

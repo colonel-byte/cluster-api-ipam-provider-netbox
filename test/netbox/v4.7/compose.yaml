@@ -8,7 +8,7 @@ services:
       file: ../compose.common.yaml
       service: netbox
     # renovate: datasource=docker versioning=regex:^v(?<major>4)\.(?<minor>7)\.(?<patch>\d+)$
-    image: docker.io/netboxcommunity/netbox:v4.7.7@sha256:2a402dc8cbe692b89eb778cfaf183cea349e222e5a96c3fbe809c2ef75e9aca7
+    image: docker.io/netboxcommunity/netbox:v4.7.7@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43
     # `extends` cannot carry depends_on, so it is restated per version file.
     depends_on:
       postgres:
@@ -22,7 +22,7 @@ services:
       file: ../compose.common.yaml
       service: ip-seed
     # renovate: datasource=docker versioning=regex:^v(?<major>4)\.(?<minor>7)\.(?<patch>\d+)$
-    image: docker.io/netboxcommunity/netbox:v4.7.7@sha256:2a402dc8cbe692b89eb778cfaf183cea349e222e5a96c3fbe809c2ef75e9aca7
+    image: docker.io/netboxcommunity/netbox:v4.7.7@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43
     depends_on:
       netbox:
         condition: service_healthy

@@ -182,6 +182,8 @@ test(fuzz): add fuzz targets for cfg, clustercfg, and identify source
 
 Before creating or updating a pull request description, read [`.github/pull_request_template.md`](.github/pull_request_template.md) and follow the format rules in [`.github/AGENTS.md`](.github/AGENTS.md#writing-a-pull-request-description).
 
+Follow that template to the letter - its headings, in its order, with nothing added. Do NOT include the `🤖 Generated with [Claude Code](https://claude.com/claude-code)` footer, or any other generated-by attribution, in a pull request description.
+
 ### Naming the branches in a stacked PR
 
 Every branch in a stack is named `stack/<n>-<2-3 word header>`:

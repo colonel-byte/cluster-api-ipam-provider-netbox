@@ -19,7 +19,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 configMapGenerator:
-  - name: v0.3.0 # x-release-please-version
+  - name: v0.3.1 # x-release-please-version
     namespace: caipn-system
     files:
       - components=ipam-components.yaml

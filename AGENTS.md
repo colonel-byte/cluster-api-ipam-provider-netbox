@@ -5,6 +5,10 @@
 - Only human beings are allowed to sign the Developer Certificate of Ownership (DCO / Signed-off-by).
 - Only human beings can ever be credited within commit messages.
 
+# Formatting
+
+- Code comments should be no longer than one line, unless they are required to cover complex unintuitive logic.
+
 # Working in this repository
 
 This project is a [Cluster API](https://cluster-api.sigs.k8s.io/) IPAM provider backed by [NetBox](https://netbox.dev/): a Kubernetes controller that watches CAPI `IPAddressClaim`s referencing a `NetBoxIPPool` or `GlobalNetBoxIPPool`, allocates addresses from NetBox Prefixes, and releases them on claim deletion. It is run by cluster operators on CAPI management clusters, and it is not a general NetBox client or CLI - the only interfaces are the CRDs and the controller's flags. [`README.md`](README.md) is the full pitch.

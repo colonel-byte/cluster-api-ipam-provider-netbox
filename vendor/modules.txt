@@ -68,7 +68,7 @@ github.com/go-openapi/core/json/lexers/internal/scan
 github.com/go-openapi/core/json/lexers/token
 github.com/go-openapi/core/json/stores/values
 github.com/go-openapi/core/json/types
-# github.com/go-openapi/go-yaml v0.0.5
+# github.com/go-openapi/go-yaml v0.0.6
 ## explicit; go 1.26.0
 github.com/go-openapi/go-yaml/ast
 github.com/go-openapi/go-yaml/codec

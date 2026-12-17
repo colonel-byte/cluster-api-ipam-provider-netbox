@@ -5,13 +5,13 @@ go 1.27.4
 require (
 	github.com/magefile/mage v1.17.2
 	github.com/opencontainers/image-spec v1.1.1
+	github.com/oras-project/oras-go/v3 v3.1.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/stretchr/testify v1.12.1
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3
 	k8s.io/client-go v0.37.3
 	k8s.io/utils v0.0.0-20261203222508-229abab9d2c4
-	oras.land/oras-go/v2 v2.7.0
 	sigs.k8s.io/cluster-api v1.14.0
 	sigs.k8s.io/cluster-api-ipam-provider-in-cluster v1.1.1
 	sigs.k8s.io/cluster-api/api v1.14.4

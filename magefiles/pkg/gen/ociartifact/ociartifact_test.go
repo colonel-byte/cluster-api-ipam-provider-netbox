@@ -21,7 +21,7 @@ import (
 	"testing"
 
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
-	"oras.land/oras-go/v2/content/oci"
+	"github.com/oras-project/oras-go/v3/content/oci"
 )
 
 // TestGenerate packs fixture manifests and reads the layout back: the tag resolves, the

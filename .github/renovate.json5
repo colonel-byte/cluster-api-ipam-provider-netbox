@@ -188,6 +188,24 @@
       groupName: "k8s",
       groupSlug: "k8s",
     },
+    // Hold the Kubernetes staging modules on the 0.37 line for now. Named rather than
+    // `k8s.io/**` because klog, utils, kube-openapi and gengo version on their own scheme.
+    // A regex rather than `<0.38.0` so a 0.38 pre-release cannot slip under the range -
+    // `ignoreUnstable` is off above. Delete this rule to take 0.38.
+    {
+      matchManagers: ["gomod"],
+      matchPackageNames: [
+        "k8s.io/api",
+        "k8s.io/apiextensions-apiserver",
+        "k8s.io/apimachinery",
+        "k8s.io/apiserver",
+        "k8s.io/client-go",
+        "k8s.io/code-generator",
+        "k8s.io/component-base",
+        "k8s.io/streaming",
+      ],
+      allowedVersions: "/^v?0\\.37\\./",
+    },
     {
       matchManagers: ["gomod"],
       matchPackageNames: [

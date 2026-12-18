@@ -60,7 +60,7 @@ jobs:
       # fails by silently never running rather than by erroring.
       - name: Get Renovate token
         id: app-token
-        uses: actions/create-github-app-token@d10d5b32535d64ff57dd7346793ec670d153bdc8 # v3.5.0-beta
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.RELEASE_PLEASE_GITHUB_APP_ID }}
           private-key: ${{ secrets.RELEASE_PLEASE_GITHUB_APP_SECRET }}

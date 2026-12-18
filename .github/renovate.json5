@@ -183,7 +183,6 @@
       matchManagers: ["gomod"],
       matchPackageNames: [
         "k8s.io/**",
-        "sigs.k8s.io/**",
       ],
       groupName: "k8s",
       groupSlug: "k8s",
@@ -205,6 +204,37 @@
         "k8s.io/streaming",
       ],
       allowedVersions: "/^v?0\\.37\\./",
+    },
+    // These three have no releases, only pseudo-versions, so there is nothing for a range to
+    // fence and a digest bump is a jump to an arbitrary upstream commit - a kube-openapi one
+    // returned structured-merge-diff/v7 types that apimachinery 0.37 cannot compile against.
+    // Renovate leaves them alone and `go mod tidy` raises each only as far as another
+    // module requires.
+    {
+      matchManagers: ["gomod"],
+      matchPackageNames: [
+        "k8s.io/gengo/v2",
+        "k8s.io/kube-openapi",
+        "k8s.io/utils",
+      ],
+      enabled: false,
+    },
+    // Part of the 0.37 hold. kustomize 5.8.3 (api, kyaml and cmd/config 0.21.3) requires a
+    // kube-openapi from the v7 side, which would raise it for the whole build despite the
+    // rule above. Delete these two rules with the hold above.
+    {
+      matchManagers: ["gomod"],
+      matchPackageNames: [
+        "sigs.k8s.io/kustomize/api",
+        "sigs.k8s.io/kustomize/cmd/config",
+        "sigs.k8s.io/kustomize/kyaml",
+      ],
+      allowedVersions: "<0.21.3",
+    },
+    {
+      matchManagers: ["gomod"],
+      matchPackageNames: ["sigs.k8s.io/kustomize/kustomize/v5"],
+      allowedVersions: "<5.8.3",
     },
     {
       matchManagers: ["gomod"],

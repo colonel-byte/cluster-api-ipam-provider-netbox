@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.3.2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.1...v0.3.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update k8s to v0.37.4 ([#15](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/15)) ([1dda11f](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/1dda11f741c522900be98a95b7f69c8836d286b3))
+* **deps:** update module sigs.k8s.io/cluster-api to v1.15.1 ([#128](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/128)) ([8fd1afd](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/8fd1afd5d2a73e270f8f95c6ac2be964cdf17555))
+* **deps:** update module sigs.k8s.io/cluster-api/api to v1.15.1 ([#129](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/129)) ([875f53d](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/875f53d4d5ce3b7e8c7db4320faef95bfcf387f9))
+
+
+### Miscellaneous
+
+* **deps:** migrate oras-go to github.com/oras-project/oras-go/v3 ([#116](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/116)) ([b8d6f88](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/b8d6f888a6e06e33de58fb03c29f0583a6c66370))
+* **deps:** update all-actions ([#107](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/107)) ([86cd5e2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/86cd5e24c0c4f8566638965d463409e6ed133ea1))
+* **deps:** update all-actions ([#111](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/111)) ([f019878](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/f019878f6f586974a8066126a7a045304683992d))
+* **deps:** update all-actions ([#122](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/122)) ([cb5e667](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/cb5e6676e60d55346551300cbfdd67e3c66087dd))
+* **deps:** update dependency zarf-dev/zarf to v1.1.1 ([#113](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/113)) ([f9a5043](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/f9a5043eafd582dcd0820407799cc2f1c9fba3af))
+* **deps:** update dependency zarf-dev/zarf to v1.2.0 ([#120](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/120)) ([5806c87](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/5806c874675d5e0001fcd6b6fb51d88f049910e9))
+* **deps:** update docker.io/library/postgres:19-alpine docker digest to 6b82e2d ([#117](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/117)) ([8c31f8b](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/8c31f8bfb88ed1f099b560e30a23e667eb98da94))
+* **deps:** update docker.io/library/postgres:19-alpine docker digest to c11abae ([#112](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/112)) ([01253a1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/01253a11b3001e5c8fae38b0acc6da050e73a8ff))
+* **deps:** update golang.org/x/exp digest to b7a3c82 ([#114](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/114)) ([48eaab5](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/48eaab58904215fb8947d62c3f20fb3366bd9add))
+* **deps:** update golang.org/x/exp digest to c46b427 ([#105](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/105)) ([59382fb](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/59382fbb77f286f6d41500f3820822e76e58206d))
+* **deps:** update golang.org/x/exp digest to d2ce13e ([#121](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/121)) ([00538bc](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/00538bca7f1bb92e326e04bcd8c903a8cd80df3c))
+* **deps:** update golang.org/x/exp digest to e646087 ([#119](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/119)) ([215555b](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/215555b1a174167950e6e159d85b4f28a1cb1dbd))
+* **deps:** update google to 5f09e1c ([#106](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/106)) ([0038e2c](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/0038e2c5595331acbaf015732a46457bc50fbd66))
+* **deps:** update module github.com/go-openapi/core/json to v0.0.5 ([#104](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/104)) ([00dc58a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/00dc58a032554d54a768a2408cbae8d8b1b08fc0))
+* **deps:** update module github.com/go-openapi/go-yaml to v0.0.6 ([#108](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/108)) ([a367014](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/a3670143494b4a55e787e463cf539faef74ae753))
+* **deps:** update module github.com/grpc-ecosystem/grpc-gateway/v2 to v2.35.0 ([#118](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/118)) ([eff9019](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/eff901908c9132a66045fd30c1cf2bb5a59855b2))
+* **deps:** update module github.com/onsi/gomega to v1.45.1 ([#109](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/109)) ([4057cd7](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/4057cd7d6a29c5a799dc10ed2320ec0d67bfc703))
+* **deps:** update module github.com/onsi/gomega to v1.46.0 ([#115](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/115)) ([968d337](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/968d3371799d48534d323807600e6f6f18d83c73))
+* **deps:** update module github.com/onsi/gomega to v1.47.0 ([#132](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/132)) ([c83d2a7](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/c83d2a7a96fb5bb0e8dccd32c86d3a7dc5c05e51))
+* **deps:** update module sigs.k8s.io/apiserver-network-proxy/konnectivity-client to v0.37.3 ([#126](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/126)) ([2d14e70](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/2d14e7022b8f855af8a66b348261df3d39bd3986))
+* **deps:** update openapi ([#110](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/110)) ([5fbc942](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/5fbc9425896e3e6d962893f02c966795ea11e52f))
+* **deps:** update openapi to v0.30.0 ([#102](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/102)) ([3612e8a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/3612e8a9de1836e1b51e6afbbcfd1d39cf3bce70))
+* **deps:** update openapi to v0.31.0 ([#127](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/127)) ([c914a60](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/c914a607032800f44226762d7f2685a5369d2786))
+* **deps:** update openapi to v0.31.0 ([#130](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/130)) ([227d621](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/227d62185349aba50844351f46ab79927ba5f9aa))
+* **deps:** update renovatebot/github-action action to v48.0.3 ([#101](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/101)) ([b8097fc](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/b8097fcff5f749d53e4077a2a45e2a3d5b9d6b49))
+* **renovate:** disable pseudo-version updates for all go modules ([#131](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/131)) ([b2c560a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/b2c560a23e17c8af08e2c915f8b5ba2082f2920f))
+* **renovate:** hold k8s staging modules on 0.37 ([#123](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/123)) ([2bc81a3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/2bc81a3fff3873ca61c5ba1491d77560d8eed483))
+* **renovate:** stop pseudo-version bumps breaking the k8s 0.37 hold ([#124](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/124)) ([4e0f4c3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/4e0f4c3ad2df5953c6e423d45e6624df9d74f348))
+
 ## [0.3.1](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.0...v0.3.1) (2026-12-14)
 
 

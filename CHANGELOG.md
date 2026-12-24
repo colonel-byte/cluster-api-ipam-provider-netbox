@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.2...v0.3.3) (2026-12-24)
+
+
+### Miscellaneous
+
+* **deps:** update docker.io/netboxcommunity/netbox docker tag to v4.7.8 ([#144](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/144)) ([95ff3a7](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/95ff3a7dbf00bb2797fffb2beee08ef525914d99))
+* **deps:** update docker.io/valkey/valkey:9-alpine docker digest to 63acba1 ([#141](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/141)) ([0c1da2e](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/0c1da2e1eaf0dd46e2ac5b0ebb153d28aa8087a4))
+* **deps:** update j178/prek-action action to v3.1.3 ([#138](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/138)) ([1da115a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/1da115a5c1ffe140682d32d8719b1388e7244b25))
+* **deps:** update module github.com/cenkalti/backoff/v7 to v7.1.0 ([#140](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/140)) ([035cf23](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/035cf23983c5843da263515f3a8678980a111ce3))
+* **deps:** update module github.com/cenkalti/backoff/v7 to v7.1.1 ([#147](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/147)) ([be2850e](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/be2850e90458b7e7bcd0f914e250e2484ba0240e))
+* **deps:** update module github.com/go-openapi/go-yaml to v0.0.8 ([#136](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/136)) ([8c518f5](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/8c518f559e31e07db5b14c5ff418ff9f53a3ce6f))
+* **deps:** update module github.com/onsi/gomega to v1.47.1 ([#134](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/134)) ([40aa5f5](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/40aa5f5fcd8e014b9c1139257ed230dcb084e8b0))
+* **deps:** update module github.com/onsi/gomega to v1.47.2 ([#139](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/139)) ([21cfeb6](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/21cfeb6940f4d8adbdd70b546a03d03a32b9ec6f))
+* **deps:** update module github.com/onsi/gomega to v1.47.3 ([#142](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/142)) ([0f9cc7f](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/0f9cc7f57ee8c5603cc8a60523f73aeace0a7f41))
+* **deps:** update module github.com/onsi/gomega to v1.47.4 ([#146](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/146)) ([350dd0a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/350dd0a689ec6f413bc76c2dd3aedc7c37c8585e))
+* **deps:** update module github.com/pandatix/go-abnf to v0.6.0 ([#143](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/143)) ([c11b71d](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/c11b71d9c557d73f269d08d3632537babd9b8caa))
+* **deps:** update module github.com/prometheus/common to v0.75.0 ([#145](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/145)) ([d15238c](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/d15238ccc5cd47beffb7858cc5b5aaebaff88224))
+* **deps:** update renovatebot/github-action action to v48.0.4 ([#137](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/137)) ([ba83f7b](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ba83f7b1c6f2fc574ba3d32382c5755c5ba9e221))
+
 ## [0.3.2](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.1...v0.3.2) (2026-12-19)
 
 

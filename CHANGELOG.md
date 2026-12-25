@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.4](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.3...v0.3.4) (2026-12-25)
+
+
+### Miscellaneous
+
+* **deps:** update docker.io/netboxcommunity/netbox:v4.7.8 docker digest to 47211a3 ([#148](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/148)) ([6bbea4b](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/6bbea4b8eca5491dfc239274b2ce15ca8819f9ba))
+* **deps:** update module github.com/cenkalti/backoff/v7 to v7.1.3 ([#150](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/150)) ([15f20b8](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/15f20b892f0deb5347a7134207627aced4f120bf))
+* **deps:** update module github.com/onsi/gomega to v1.47.5 ([#151](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/151)) ([ea498fd](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ea498fddfc5d7cfe56c186a26a11721fb94c155c))
+
 ## [0.3.3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.2...v0.3.3) (2026-12-24)
 
 

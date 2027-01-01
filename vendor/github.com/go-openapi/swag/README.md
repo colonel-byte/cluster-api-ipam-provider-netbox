@@ -32,6 +32,11 @@ You may also use it standalone for your projects.
 
 ## Announcements
 
+* **2027-01-01** : YAML conversion to a writer
+  * New `loading.WriteJSON` and `yamlutils.WriteToJSON` write JSON to an `io.Writer`, without holding it in memory.
+  * `yamlutils.BytesToJSON` now converts any YAML document, not only objects.
+  * `loading` now accepts a YAML document whose root is an array. It still rejects scalars and empty documents.
+
 * **2026-12-31** : `loading` now rejects documents larger than 64 MiB with `loading.ErrTooLarge`.
   Use `loading.WithMaxBytes` to change this limit, or `loading.WithMaxBytes(0)` to remove it.
 
@@ -141,9 +146,9 @@ For more details, you may also look at our
 
 All kinds of contributions are welcome.
 
-This repo is a go mono-repo. See [docs](docs/MAINTAINERS.md).
+This repo is a go mono-repo. See [docs][maintainers-doc-site].
 
-More general guidelines are available [here](.github/CONTRIBUTING.md).
+More general guidelines are available [here][contributing-doc-site].
 
 ## Roadmap
 

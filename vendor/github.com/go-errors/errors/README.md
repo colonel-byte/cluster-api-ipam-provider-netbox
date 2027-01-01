@@ -1,12 +1,14 @@
 go-errors/errors
 ================
 
-[![Build Status](https://travis-ci.org/go-errors/errors.svg?branch=master)](https://travis-ci.org/go-errors/errors)
+[![Tests](https://github.com/go-errors/errors/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/go-errors/errors/actions/workflows/test.yml)
 
 Package errors adds stacktrace support to errors in go.
 
 This is particularly useful when you want to understand the state of execution
-when an error was returned unexpectedly.
+when an error was returned unexpectedly. Use the standard library's `errors`
+package unless you need to capture a stack trace where an error is created or
+wrapped.
 
 It provides the type \*Error which implements the standard golang error
 interface, so you can use this library interchangeably with code that is
@@ -54,6 +56,17 @@ func main() {
 }
 ```
 
+The example prints the error type and message, followed by the stack captured in
+`Crash`. The first two frames look like this (paths and addresses will vary):
+
+```text
+*errors.Error oh dear
+/path/to/crashy/crashy.go:8 (0x4a6146)
+	Crash: return errors.New(Crashed)
+/path/to/main.go:10 (0x4a613a)
+	main: err := crashy.Crash()
+```
+
 Meta-fu
 -------
 
@@ -82,3 +95,8 @@ This package is licensed under the MIT license, see LICENSE.MIT for details.
 * v1.4.2 performance improvement to ErrorStack() to avoid unnecessary work https://github.com/go-errors/errors/pull/40
 * v1.5.0 add errors.Join() and errors.Unwrap() copying the stdlib https://github.com/go-errors/errors/pull/40
 * v1.5.1 fix build on go1.13..go1.19 (broken by adding Join and Unwrap with wrong build constraints)
+* v1.5.2
+  * Fix a data race when multiple goroutines call `StackFrames` on the same error.
+  * Resolve names and locations for inlined calls and retain function names when source files are unavailable.
+  * Preserve parsed panic stacks in `WrapPrefix`.
+  * Fix `ParsePanic` to recognize goroutines locked to an OS thread and preserve method names in `created by` frames.

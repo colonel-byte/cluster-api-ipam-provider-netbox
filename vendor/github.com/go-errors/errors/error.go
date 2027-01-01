@@ -50,6 +50,7 @@ import (
 	"fmt"
 	"reflect"
 	"runtime"
+	"sync"
 )
 
 // The maximum number of stackframes on any error.
@@ -58,10 +59,11 @@ var MaxStackDepth = 50
 // Error is an error with an attached stacktrace. It can be used
 // wherever the builtin error interface is expected.
 type Error struct {
-	Err    error
-	stack  []uintptr
-	frames []StackFrame
-	prefix string
+	Err        error
+	stack      []uintptr
+	framesOnce sync.Once
+	frames     []StackFrame
+	prefix     string
 }
 
 // New makes an Error from the given value. If that value is already an
@@ -86,10 +88,13 @@ func New(e interface{}) *Error {
 	}
 }
 
-// Wrap makes an Error from the given value. If that value is already an
-// error then it will be used directly, if not, it will be passed to
-// fmt.Errorf("%v"). The skip parameter indicates how far up the stack
-// to start the stacktrace. 0 is from the current call, 1 from its caller, etc.
+// Wrap makes an Error from the given value. If that value is already an *Error
+// it will not be wrapped and instead will be returned without modification. If
+// that value is already an error then it will be used directly and wrapped.
+// Otherwise, the value will be passed to fmt.Errorf("%v") and then wrapped. To
+// explicitly wrap an *Error with a new stacktrace use Errorf. The skip
+// parameter indicates how far up the stack to start the stacktrace. 0 is from
+// the current call, 1 from its caller, etc.
 func Wrap(e interface{}, skip int) *Error {
 	if e == nil {
 		return nil
@@ -115,11 +120,14 @@ func Wrap(e interface{}, skip int) *Error {
 }
 
 // WrapPrefix makes an Error from the given value. If that value is already an
-// error then it will be used directly, if not, it will be passed to
-// fmt.Errorf("%v"). The prefix parameter is used to add a prefix to the
-// error message when calling Error(). The skip parameter indicates how far
-// up the stack to start the stacktrace. 0 is from the current call,
-// 1 from its caller, etc.
+// *Error it will not be wrapped and instead will be returned without
+// modification. If that value is already an error then it will be used
+// directly and wrapped.  Otherwise, the value will be passed to
+// fmt.Errorf("%v") and then wrapped. To explicitly wrap an *Error with a new
+// stacktrace use Errorf. The prefix parameter is used to add a prefix to the
+// error message when calling Error(). The skip parameter indicates how far up
+// the stack to start the stacktrace. 0 is from the current call, 1 from its
+// caller, etc.
 func WrapPrefix(e interface{}, prefix string, skip int) *Error {
 	if e == nil {
 		return nil
@@ -131,12 +139,17 @@ func WrapPrefix(e interface{}, prefix string, skip int) *Error {
 		prefix = fmt.Sprintf("%s: %s", prefix, err.prefix)
 	}
 
-	return &Error{
+	wrapped := &Error{
 		Err:    err.Err,
 		stack:  err.stack,
 		prefix: prefix,
 	}
-
+	if len(err.stack) == 0 {
+		// ParsePanic stores frames directly, without caller PCs to rebuild them.
+		// Use StackFrames to synchronize with any concurrent initialization.
+		wrapped.frames = append([]StackFrame(nil), err.StackFrames()...)
+	}
+	return wrapped
 }
 
 // Errorf creates a new error with the given message. You can use it
@@ -184,14 +197,15 @@ func (err *Error) ErrorStack() string {
 // StackFrames returns an array of frames containing information about the
 // stack.
 func (err *Error) StackFrames() []StackFrame {
-	if err.frames == nil {
+	err.framesOnce.Do(func() {
+		if err.frames != nil {
+			return // ParsePanic already supplied the frames.
+		}
 		err.frames = make([]StackFrame, len(err.stack))
-
 		for i, pc := range err.stack {
 			err.frames[i] = NewStackFrame(pc)
 		}
-	}
-
+	})
 	return err.frames
 }
 

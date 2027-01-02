@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.4](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.3...v0.3.4) (2027-01-02)
+
+
+### Miscellaneous
+
+* **deps:** update docker.io/netboxcommunity/netbox:v4.7.8 docker digest to 47211a3 ([#148](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/148)) ([6bbea4b](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/6bbea4b8eca5491dfc239274b2ce15ca8819f9ba))
+* **deps:** update module github.com/cenkalti/backoff/v7 to v7.1.3 ([#150](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/150)) ([15f20b8](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/15f20b892f0deb5347a7134207627aced4f120bf))
+* **deps:** update module github.com/cenkalti/backoff/v7 to v7.1.4 ([#152](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/152)) ([d597e53](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/d597e53c5c0513c091ef9898eedeaa163127166d))
+* **deps:** update module github.com/cenkalti/backoff/v7 to v7.1.5 ([#154](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/154)) ([acc5aa0](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/acc5aa03dfed099989297ed081b7a4b6401fdcaa))
+* **deps:** update module github.com/go-errors/errors to v1.5.2 ([#161](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/161)) ([160f7c9](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/160f7c981165abfc560bbd5f694aee6098f0a01d))
+* **deps:** update module github.com/go-errors/errors to v1.5.3 ([#164](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/164)) ([ddcaf5d](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ddcaf5d7b4b8ebfcdd2013d1e165f1611b10c5a1))
+* **deps:** update module github.com/go-openapi/core/json to v0.0.6 ([#160](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/160)) ([8c208ce](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/8c208ce47e3a0a8fb9046aaceac8fb655dbe2795))
+* **deps:** update module github.com/go-openapi/go-yaml to v0.2.1 ([#165](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/165)) ([9dbb2e5](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/9dbb2e598a032d2a5a11a19a7389839d42558eec))
+* **deps:** update module github.com/go-openapi/jsonpointer to v1.0.5 ([#153](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/153)) ([3436172](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/34361720fac7dab742299d5fffb78f2cd22bcd3a))
+* **deps:** update module github.com/go-openapi/jsonpointer to v1.0.6 ([#157](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/157)) ([4532416](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/4532416297e1ba031e0cb7ca4fcf2393d41669ce))
+* **deps:** update module github.com/onsi/gomega to v1.47.5 ([#151](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/151)) ([ea498fd](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ea498fddfc5d7cfe56c186a26a11721fb94c155c))
+* **deps:** update module github.com/onsi/gomega to v1.47.6 ([#155](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/155)) ([90ee933](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/90ee93338de849cc02d2557e63785bc39c0a42a8))
+* **deps:** update module github.com/onsi/gomega to v1.47.7 ([#158](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/158)) ([6d9760d](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/6d9760d47842b4e194856f5e0819d2960ca20334))
+* **deps:** update module github.com/onsi/gomega to v1.47.8 ([#162](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/162)) ([ed3251a](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ed3251ac7a63571f4fdfa37177947b5eba408bdb))
+* **deps:** update openapi ([#156](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/156)) ([70557dd](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/70557dd46da7232814616ef0614c7da1eb225746))
+* **deps:** update openapi ([#163](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/163)) ([ef6412b](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/ef6412b810698d439bed26e06013b203b67ad4ca))
+* **deps:** update openapi to v0.32.0 ([#159](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/issues/159)) ([fd834f4](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/commit/fd834f431fcfe458d3b3d39c13add8790d875a5f))
+
 ## [0.3.3](https://github.com/colonel-byte/cluster-api-ipam-provider-netbox/compare/v0.3.2...v0.3.3) (2026-12-24)
 
 
